@@ -278,6 +278,8 @@ function thShort(s){ return parseD(s).toLocaleDateString('th-TH',{weekday:'short
 function hhmm(t){ return t ? t.slice(0,5) : ''; }
 function mins(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
 function timeText(e){ if(!e.start_time) return 'ทั้งวัน'; return hhmm(e.start_time) + (e.end_time ? '–'+hhmm(e.end_time) : ''); }
+function dayDiff(a,b){ return Math.round((parseD(b)-parseD(a))/86400000); }
+function spanText(e, dd){ return isMulti(e) ? `วันที่ ${dayDiff(e.event_date, dd)+1}/${dayDiff(e.event_date, e.end_date)+1}` : ''; }
 function wdIdx(s){ return (parseD(s).getDay()+6)%7; }
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display='none',2600); }
 function isRole(...r){ return state.me && r.includes(state.me.role); }
@@ -453,10 +455,10 @@ async function viewToday(){
   });
 
   // 7 วันข้างหน้า
-  const seen = new Set(today.map(e => e.id)); let wk = '', weekCount = 0;
+  let wk = ''; const weekIds = new Set();
   for (let i=1;i<=7;i++){
-    const dd = addDays(d,i); const items = sortDay(list.filter(e => onDay(e, dd) && !seen.has(e.id)));
-    items.forEach(e => seen.add(e.id)); weekCount += items.length;
+    const dd = addDays(d,i); const items = sortDay(list.filter(e => onDay(e, dd)));
+    items.forEach(e => weekIds.add(e.id));
     if (items.length) wk += `<div class="wkday">${esc(thDate(dd,{weekday:'long',day:'numeric',month:'short'}))}</div>` + items.map(e => wkRow(e, dd)).join('');
   }
 
@@ -481,7 +483,7 @@ async function viewToday(){
     <div class="a-left"><section class="card"><h3>สรุป${isToday?'วันนี้':'วันนั้น'}</h3>
       <div class="stats">
         <div class="stat blue"><b>${today.length}</b><span>งาน${isToday?'วันนี้':''}</span></div>
-        <div class="stat green"><b>${weekCount}</b><span>อีก 7 วัน</span></div>
+        <div class="stat green"><b>${weekIds.size}</b><span>อีก 7 วัน</span></div>
         <div class="stat amber"><b>${isRole('admin') ? state.pendingCount : timed.length}</b><span>${isRole('admin') ? 'รอประชุม' : 'มีเวลานัด'}</span></div>
       </div></section>
     <section class="card tip"><b>เคล็ดลับ</b>
@@ -490,12 +492,12 @@ async function viewToday(){
     <section class="card a-day"><h3>ตาราง${isToday?'วันนี้':'วันนั้น'} <small>${today.length} งาน</small></h3>
       <div class="tl">${tl || '<div class="empty">ไม่มีงานในวันนี้</div>'}</div></section>
 
-    <section class="card a-week"><h3>7 วันข้างหน้า <small>${weekCount} งาน</small></h3>
+    <section class="card a-week"><h3>7 วันข้างหน้า <small>${weekIds.size} งาน</small></h3>
       <div class="wk">${wk || '<div class="empty">ยังไม่มีงาน</div>'}</div></section>
   </div>`;
 }
 function tlRow(e, tm, isNow){
-  const sub = [e.person ? esc(e.person) : '', e.place ? 'ที่ '+esc(e.place) : '', isMulti(e) ? 'ถึง '+thShort(e.end_date) : '', e.note ? esc(e.note) : ''].filter(Boolean).join(' · ');
+  const sub = [isMulti(e) ? spanText(e, state.day)+' (ถึง '+thShort(e.end_date)+')' : '', e.person ? esc(e.person) : '', e.place ? 'ที่ '+esc(e.place) : '', e.note ? esc(e.note) : ''].filter(Boolean).join(' · ');
   return `<div class="tlrow"><span class="tm">${esc(tm)}</span>
     <div class="blk t-${tint(e)} ${isNow?'isnow':''} ${isRole('admin')?'has-edit':''}">${isNow?'<span class="nowtag">ตอนนี้</span>':''}
       <span class="ico">${icoFor(e)}</span>
@@ -504,7 +506,7 @@ function tlRow(e, tm, isNow){
     </div></div>`;
 }
 function wkRow(e, dd){
-  const sub = [e.start_time ? esc(timeText(e)) : 'ทั้งวัน', e.person ? esc(e.person) : '', e.place ? 'ที่ '+esc(e.place) : '', isMulti(e) ? 'ถึง '+thShort(e.end_date) : ''].filter(Boolean).join(' · ');
+  const sub = [isMulti(e) ? spanText(e, dd) : '', e.start_time && dd===e.event_date ? esc(timeText(e)) : (isMulti(e) ? '' : 'ทั้งวัน'), e.person ? esc(e.person) : '', e.place ? 'ที่ '+esc(e.place) : ''].filter(Boolean).join(' · ');
   const d = parseD(dd);
   return `<div class="wkrow t-${tint(e)} ${isRole('admin')?'has-edit':''}"><span class="dsq c-${tint(e)}"><b>${d.getDate()}</b><span>${WD[wdIdx(dd)]}.</span></span>
     <div class="tx"><div class="tt">${esc(e.title)}</div><div class="sub">${sub}</div>${editBtn(e)}</div></div>`;
@@ -520,7 +522,7 @@ async function viewMonth(){
   let html = ''; const seen = new Set();
   for (let i=1;i<=last;i++){
     const dd = state.month + '-' + String(i).padStart(2,'0');
-    const items = sortDay(list.filter(e => onDay(e, dd) && !seen.has(e.id)));
+    const items = sortDay(list.filter(e => onDay(e, dd)));
     items.forEach(e => seen.add(e.id));
     if (items.length) html += `<div class="wkday ${dd===todayStr()?'today':''}">${esc(thDate(dd,{weekday:'long',day:'numeric',month:'long'}))}${dd===todayStr()?' · วันนี้':''}</div>` + items.map(e => wkRow(e, dd)).join('');
   }
