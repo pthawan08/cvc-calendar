@@ -3,236 +3,222 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fbf3ec">
+<meta name="theme-color" content="#eef1f4">
 <title>ปฏิทินกลาง · Christ's Vision Church</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
-    --bg:#fbf3ec; --paper:#fffaf6; --line:#efe2d6; --line2:#e6d6c8;
-    --ink:#3b3330; --muted:#8a7d75;
-    --terra:#d9774b; --terra-dark:#b65a32; --terra-soft:#fbe5d8;
-    --sage:#7f9a6e; --sage-dark:#5e7a4e; --sage-soft:#e8efe1;
-    --lav:#9483c2; --lav-soft:#ede8f7;
-    --blue:#6b90b6; --blue-soft:#e4edf6;
-    --amber:#cf9a35; --amber-soft:#f9eed6;
-    --rose:#cc6464; --rose-soft:#f8e3e2;
+    --bg:#eef1f4; --panel:#ffffff; --side:#f9fafb; --soft:#f5f6f8; --line:#eceef2;
+    --ink:#1f2430; --ink2:#3a404d; --muted:#9097a3;
+    --y:#f6c453; --y-fill:#f9d47c; --y-soft:#fff5da; --y-dark:#a87a12;
+    --green:#3fae76; --red:#e0605a; --red-soft:#fde9e8;
     --line-green:#06c755;
-    --head:"Prompt","Sarabun",system-ui,sans-serif;
-    --body:"Sarabun",system-ui,sans-serif;
-    --r:18px;
+    --font:"Prompt",system-ui,sans-serif;
+    --shadow:0 18px 50px rgba(31,36,48,.08);
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.55}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5}
   button,input,select,textarea{font:inherit;color:inherit}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 16px 110px}
-  .muted{color:var(--muted)} .small{font-size:14.5px}
+  .muted{color:var(--muted)} .small{font-size:14px}
+  a{color:inherit}
 
-  /* ---------- top bar ---------- */
-  header{position:sticky;top:0;z-index:20;background:rgba(251,243,236,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  header .row{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:18px}
-  .logo{display:flex;align-items:center;gap:10px;flex:0 0 auto}
-  .logo i{width:34px;height:34px;border-radius:10px;background:var(--terra);display:grid;place-items:center}
-  .logo b{font-family:var(--head);font-weight:500;font-size:19px;line-height:1.1;display:block}
-  .logo span{display:block;font-size:12px;color:var(--muted);white-space:nowrap}
-  .topnav{display:none;gap:4px;flex:1}
-  .topnav button{border:0;background:none;padding:6px 14px;border-radius:999px;cursor:pointer;font-family:var(--head);font-size:16px;color:var(--muted)}
-  .topnav button.on{background:var(--terra-soft);color:var(--terra-dark);font-weight:500}
-  .topnav .cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:var(--terra);color:#fff;font-size:12px;margin-left:4px;padding:0 5px}
-  .me{margin-left:auto;display:flex;align-items:center;gap:10px}
-  .avatar{width:38px;height:38px;border-radius:50%;background:var(--terra-soft);color:var(--terra-dark);display:grid;place-items:center;font-family:var(--head);font-weight:600;flex:0 0 auto}
-  .me .nm{font-size:14.5px;line-height:1.2;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .me .nm small{display:block;color:var(--muted);font-size:12.5px}
-  .me .nmbox{display:none}
-  .linkbtn{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:14px;padding:0}
-
-  /* ---------- bottom tab bar (mobile) ---------- */
-  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,250,246,.97);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
-  .tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;color:var(--muted);cursor:pointer;padding:4px 6px;min-width:58px;position:relative}
-  .tabbar button.on{color:var(--terra-dark);font-weight:600}
-  .tabbar svg{width:24px;height:24px}
-  .tabbar .dot{position:absolute;top:0;right:10px;min-width:18px;height:18px;border-radius:999px;background:var(--terra);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
-  .fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:21;width:58px;height:58px;border-radius:50%;border:0;background:var(--terra);color:#fff;font-size:30px;line-height:1;box-shadow:0 8px 20px rgba(217,119,75,.35);cursor:pointer}
-  @media (min-width:900px){
-    .topnav{display:flex} .tabbar{display:none} .fab{bottom:28px} .me .nmbox{display:block}
-    .wrap{padding-bottom:48px}
+  /* ---------- shell ---------- */
+  .shell{display:flex;flex-direction:column;min-height:100vh}
+  .side,.main,.right{padding:16px}
+  .side .brand,.side .menu{display:none}
+  .main{order:1} .right{order:2} .side{order:3;padding-bottom:110px}
+  .mtop{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0}
+  @media (min-width:1000px){
+    body{padding:28px}
+    .mtop{display:none}
+    .shell{flex-direction:row;max-width:1320px;margin:0 auto;background:var(--panel);border-radius:30px;box-shadow:var(--shadow);overflow:hidden;min-height:calc(100vh - 56px)}
+    .side{order:0;width:290px;flex:0 0 290px;background:var(--side);padding:28px 22px;border-right:1px solid var(--line)}
+    .side .brand,.side .menu{display:flex}
+    .main{flex:1;min-width:0;padding:30px 32px}
+    .right{width:290px;flex:0 0 290px;padding:28px 22px 28px 0}
   }
 
-  /* ---------- cards ---------- */
-  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
-  .card h3{font-family:var(--head);font-weight:500;font-size:18px;margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-  .card h3 small{font-family:var(--body);font-weight:400;font-size:14px;color:var(--muted)}
-  .empty{padding:18px 6px;text-align:center;color:var(--muted)}
+  /* brand + menu */
+  .brand{align-items:center;gap:10px;font-weight:600;font-size:18px}
+  .mtop .brand,.login .brand{display:flex}
+  .brand i{width:30px;height:30px;border-radius:50%;background:var(--y);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700}
+  .brand small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);line-height:1.2}
+  .menu{flex-direction:column;gap:4px;margin:24px 0 8px}
+  .menu button{display:flex;align-items:center;gap:12px;border:0;background:none;border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink2);text-align:left}
+  .menu button svg{width:20px;height:20px;color:var(--muted)}
+  .menu button.on{background:var(--panel);box-shadow:0 6px 18px rgba(31,36,48,.06);font-weight:600}
+  .menu button.on svg{color:var(--y)}
+  .menu .cnt{margin-left:auto;background:var(--y);color:#fff;border-radius:999px;font-size:12px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 6px}
 
-  /* ---------- today layout ---------- */
-  .grid{display:grid;gap:14px;margin-top:14px;grid-template-columns:1fr;grid-template-areas:"greet" "now" "day" "week" "left"}
-  @media (min-width:900px){
-    .grid{grid-template-columns:1fr 1.25fr 1fr;grid-template-areas:"greet greet now" "left day week";align-items:start}
-  }
-  .a-greet{grid-area:greet}.a-now{grid-area:now}.a-left{grid-area:left;display:flex;flex-direction:column;gap:14px}.a-day{grid-area:day}.a-week{grid-area:week}
+  /* section heads */
+  .sh{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 12px}
+  .sh h3{margin:0;font-weight:500;font-size:17px}
+  .sh button{border:0;background:none;color:var(--y);font-size:13px;cursor:pointer;padding:0}
 
-  /* greeting */
-  .greet{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#f6dccb 0%,#f3cdb5 100%);min-height:220px;display:flex;align-items:flex-end;padding:66px 16px 16px}
-  .greet .art{position:absolute;inset:0}
-  .greet .art svg{position:absolute;right:0;top:0;height:100%;width:auto}
-  .greet .msg{position:relative;background:var(--terra);color:#fff;border-radius:16px;padding:14px 16px;max-width:420px;box-shadow:0 10px 24px rgba(182,90,50,.25)}
-  .greet .msg h2{font-family:var(--head);font-weight:300;font-size:25px;margin:0;line-height:1.25}
-  .greet .msg h2 b{font-weight:600}
-  .greet .msg p{margin:4px 0 0;font-size:15px;opacity:.95}
-  .greet .msg .q{margin-top:8px;font-weight:600}
-  .greet .msg .verse{margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.35);font-size:16.5px;line-height:1.55;opacity:1}
-  .greet .msg .ref{margin:2px 0 0;font-size:14px;font-weight:600;opacity:.9}
-  .vrow{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
-  .vrow:first-child{border-top:0}
-  .vrow .tx{flex:1;min-width:0}
-  .vrow .tx b{display:block;color:var(--terra-dark)}
-  .vrow.off{opacity:.5}
-  .daynav{position:absolute;top:14px;right:14px;display:flex;gap:6px;z-index:2}
-  .daynav button{height:38px;min-width:38px;border-radius:999px;border:0;background:rgba(255,250,246,.92);cursor:pointer;font-size:18px;padding:0 12px;font-family:var(--head)}
-  .daynav .today{background:var(--ink);color:#fff;font-size:14.5px}
+  /* pinned cards */
+  .pin{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 6px 20px rgba(31,36,48,.05);cursor:default}
+  .pin.first{box-shadow:0 14px 30px rgba(31,36,48,.09)}
+  .emo{flex:0 0 38px;height:38px;border-radius:12px;background:var(--y-soft);display:grid;place-items:center;font-size:19px}
+  .pin .t{font-weight:600;font-size:15.5px;line-height:1.3}
+  .pin .d{font-size:13px;color:var(--muted);margin-top:2px}
+  .chip{display:inline-block;background:var(--y);color:#fff;border-radius:999px;padding:0 10px;font-size:12px;font-weight:500;margin-top:6px}
+  .chip.grey{background:var(--soft);color:var(--muted)} .chip.red{background:var(--red)} .chip.green{background:var(--green)}
+  .pin.add{align-items:center;cursor:pointer;border:0;width:100%;text-align:left}
+  .pin.add .emo{background:var(--y);color:#fff;font-size:22px;font-weight:600}
 
-  /* right now */
-  .nowcard{border-top:4px solid var(--sage)}
-  .nowhead{display:flex;justify-content:space-between;align-items:center;font-size:14.5px;color:var(--muted)}
-  .nowhead b{font-family:var(--head);font-weight:500;font-size:17px;color:var(--ink)}
-  .nowtitle{font-family:var(--head);font-weight:500;font-size:24px;line-height:1.3;margin:10px 0 2px}
-  .bar{height:8px;border-radius:999px;background:var(--line);margin:12px 0 6px;overflow:hidden}
-  .bar i{display:block;height:100%;background:var(--terra);border-radius:999px}
-  .nextline{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2);font-size:15px;color:var(--muted)}
-  .nextline b{color:var(--ink);font-weight:600}
+  /* mini calendar */
+  .cal{background:var(--panel);border-radius:18px;padding:12px;box-shadow:0 6px 20px rgba(31,36,48,.05)}
+  .calhead{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  .calhead b{font-weight:500;font-size:17px;flex:1}
+  .arrow{width:28px;height:28px;border-radius:50%;border:0;background:var(--soft);cursor:pointer;font-size:15px;display:grid;place-items:center;color:var(--ink2)}
+  .grid7{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px}
+  .grid7 .wd{font-size:11.5px;color:var(--y);font-weight:500;padding:4px 0}
+  .grid7 .wd.sun{color:var(--red)}
+  .dc{position:relative;border:0;background:none;cursor:pointer;height:38px;border-radius:50%;font-size:14px;color:var(--ink2)}
+  .dc.out{color:#c9cdd4}
+  .dc.today{background:var(--y);color:#fff;font-weight:600}
+  .dc.sel{box-shadow:0 0 0 2px var(--y) inset}
+  .dc .dot{position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--y)}
+  .dc.today .dot{background:#fff}
+  .dc .dot.hol{background:var(--red)}
 
-  /* daily check */
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-  .stat{border-radius:12px;padding:8px 10px;border-top:4px solid}
-  .stat b{display:block;font-family:var(--head);font-weight:500;font-size:24px;line-height:1.2}
-  .stat span{font-size:13px;color:var(--muted)}
-  .stat.blue{background:var(--blue-soft);border-color:var(--blue)} .stat.green{background:var(--sage-soft);border-color:var(--sage)} .stat.amber{background:var(--amber-soft);border-color:var(--amber)}
+  /* big month grid */
+  .bigcal{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:14px}
+  .bigcal .grid7{gap:6px}
+  .bc{min-height:54px;border:0;background:var(--soft);border-radius:14px;padding:6px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+  .bc .n{font-size:14px;font-weight:500}
+  .bc.out{background:transparent;color:#c9cdd4}
+  .bc.today{background:var(--y-soft)} .bc.today .n{color:var(--y-dark);font-weight:700}
+  .bc.sel{box-shadow:0 0 0 2px var(--y) inset}
+  .bc .ev{display:none;font-size:11.5px;line-height:1.25;background:var(--panel);border-radius:6px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bc .ev.hol{color:var(--red)}
+  .bc .more{display:none;font-size:11px;color:var(--muted)}
+  .bc .dots{display:flex;gap:3px;flex-wrap:wrap}
+  .bc .dots i{width:6px;height:6px;border-radius:50%;background:var(--y)}
+  .bc .dots i.hol{background:var(--red)}
+  @media (min-width:700px){ .bc{min-height:96px} .bc .ev,.bc .more{display:block} .bc .dots{display:none} }
+
+  /* main header */
+  .mhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:6px}
+  .mhead h1{margin:0;font-weight:600;font-size:30px;line-height:1.15;letter-spacing:-.3px}
+  .mhead h2{margin:2px 0 0;font-weight:400;font-size:28px;color:var(--y);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .plus{flex:0 0 auto;width:58px;height:58px;border-radius:50%;border:0;background:var(--y);color:#fff;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 12px 24px rgba(246,196,83,.45)}
+  .todaybtn{border:0;background:var(--y-soft);color:var(--y-dark);border-radius:999px;padding:2px 12px;font-size:13px;cursor:pointer}
+  @media (min-width:1000px){ .mhead h1{font-size:36px} .mhead h2{font-size:32px} }
 
   /* timeline */
-  .tl{margin-top:10px}
-  .tlrow{display:flex;gap:10px;align-items:stretch;margin-top:8px}
-  .tlrow .tm{flex:0 0 50px;font-size:14px;color:var(--muted);padding-top:12px;text-align:right}
-  .blk{flex:1;min-width:0;display:flex;gap:10px;align-items:center;border-radius:14px;padding:10px 12px;position:relative}
-  .ico{flex:0 0 36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff}
-  .ico svg{width:19px;height:19px}
-  .blk .tx{flex:1;min-width:0}
-  .blk .tt{font-weight:600;font-size:17px;line-height:1.3}
-  .blk .sub{font-size:14px;color:var(--muted);line-height:1.35;margin-top:1px}
-  .blk .rng{flex:0 0 auto;font-size:13.5px;color:var(--muted);text-align:right;align-self:flex-start;padding-top:2px}
-  .blk .edit{position:absolute;right:12px;bottom:8px;font-size:13px}
-  .blk.has-edit{padding-bottom:26px}
-  .wkrow{position:relative}
-  .wkrow .edit{position:absolute;right:12px;top:8px;font-size:13px}
-  .wkrow.has-edit .tx{padding-right:40px}
-  .gap{display:flex;gap:10px;margin-top:8px}
-  .gap .tm{flex:0 0 50px}
-  .gap div:last-child{flex:1;border:1.5px dashed var(--line2);border-radius:10px;padding:2px 10px;font-size:13.5px;color:var(--muted);background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(230,214,200,.25) 6px 12px)}
-  .nowtag{position:absolute;top:-9px;right:10px;background:var(--terra);color:#fff;font-size:11.5px;border-radius:999px;padding:0 8px;font-weight:700}
-  .blk.isnow{box-shadow:0 0 0 2px var(--sage) inset}
+  .tl{margin-top:22px}
+  .row{display:flex;gap:14px;margin-bottom:12px}
+  .mk{flex:0 0 18px;display:flex;flex-direction:column;align-items:center;padding-top:16px;gap:8px}
+  .mk b{color:var(--y);font-size:15px;line-height:1}
+  .mk span{width:8px;height:1.5px;background:#d6dae0;display:block}
+  .card{flex:1;min-width:0;background:var(--soft);border-radius:18px;padding:14px 16px;display:flex;gap:12px;position:relative}
+  .card.done{background:var(--y-fill)}
+  .card.now{background:var(--y-fill);box-shadow:0 0 0 2px #f0b52f inset}
+  .card.allday{background:var(--y-soft)}
+  .card.hol{background:var(--red-soft)}
+  .card .emo{background:var(--panel)}
+  .card .tx{flex:1;min-width:0}
+  .card .tt{font-weight:600;font-size:16px;line-height:1.35}
+  .card .tm{flex:0 0 auto;font-size:14px;color:var(--ink2);text-align:right;white-space:nowrap}
+  .card ul{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--ink2)}
+  .card ul li{margin:1px 0}
+  .card.done ul,.card.now ul{color:#5c4a17}
+  .badge{position:absolute;top:-9px;right:14px;background:var(--ink);color:#fff;font-size:11.5px;border-radius:999px;padding:0 10px}
+  .edit{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer;padding:0;margin-top:4px}
+  .card.done .edit,.card.now .edit{color:#7a6320}
+  .empty{padding:24px 8px;text-align:center;color:var(--muted)}
 
-  /* tint helpers */
-  .t-terra{background:var(--terra-soft)} .t-terra .ico,.c-terra{background:var(--terra)}
-  .t-sage{background:var(--sage-soft)} .t-sage .ico,.c-sage{background:var(--sage)}
-  .t-lav{background:var(--lav-soft)} .t-lav .ico,.c-lav{background:var(--lav)}
-  .t-blue{background:var(--blue-soft)} .t-blue .ico,.c-blue{background:var(--blue)}
-  .t-amber{background:var(--amber-soft)} .t-amber .ico,.c-amber{background:var(--amber)}
-  .t-rose{background:var(--rose-soft)} .t-rose .ico,.c-rose{background:var(--rose)}
+  /* right widgets */
+  .profile{display:none;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+  .profile .nm{font-weight:600;font-size:15px;line-height:1.25;text-align:right}
+  .profile .nm small{display:block;color:var(--y);font-weight:400;font-size:13px}
+  .profile .nm button{border:0;background:none;color:var(--muted);font-size:12.5px;cursor:pointer;padding:0;text-decoration:underline}
+  @media (min-width:1000px){ .profile{display:flex} }
+  .av{width:44px;height:44px;border-radius:14px;background:var(--y-soft);color:var(--y-dark);display:grid;place-items:center;font-weight:600;flex:0 0 auto}
+  .w{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:14px}
+  @media (min-width:1000px){ .w{border:0;background:var(--soft)} }
+  .clock{font-size:38px;font-weight:500;letter-spacing:-.5px;line-height:1.1}
+  .clock small{font-size:18px;margin-left:4px}
+  .w .lbl{font-size:13px;color:var(--muted);margin-top:4px;display:flex;gap:6px;align-items:center}
+  .w .nowt{margin-top:10px;font-weight:600;line-height:1.35}
+  .w .nows{font-size:13.5px;color:var(--ink2)}
+  .bar{height:5px;background:#e3e6ea;border-radius:999px;margin:8px 0 2px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--y)}
+  .verse{font-size:15.5px;line-height:1.6;margin-top:8px}
+  .ref{font-size:13px;color:var(--y-dark);font-weight:500;margin-top:6px}
+  .promo h4{margin:0;font-size:21px;font-weight:600;line-height:1.25}
+  .promo p{font-size:13.5px;color:var(--muted);margin:8px 0 12px}
+  .promo .go{width:46px;height:46px;border-radius:14px;border:0;background:var(--y);color:#fff;font-size:20px;cursor:pointer}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .stats div{background:var(--panel);border-radius:14px;padding:8px;text-align:center}
+  .stats b{display:block;font-size:20px;font-weight:600}
+  .stats span{font-size:11.5px;color:var(--muted)}
 
-  /* week list */
-  .wk{margin-top:10px;display:flex;flex-direction:column;gap:8px}
-  .wkrow{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:8px 10px}
-  .dsq{flex:0 0 44px;height:46px;border-radius:12px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
-  .dsq b{font-family:var(--head);font-weight:500;font-size:19px}
-  .dsq span{font-size:11.5px;opacity:.95}
-  .wkrow .tx{flex:1;min-width:0}
-  .wkrow .tt{font-weight:600;font-size:16.5px;line-height:1.3}
-  .wkrow .sub{font-size:13.5px;color:var(--muted)}
-  .wkday{font-family:var(--head);font-size:15px;color:var(--muted);margin:14px 0 2px}
-  .wkday.today{color:var(--terra-dark);font-weight:500}
+  /* tab bar (mobile) */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
+  .tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);cursor:pointer;padding:4px 6px;min-width:58px;position:relative}
+  .tabbar button.on{color:var(--ink);font-weight:600}
+  .tabbar button.on svg{color:var(--y)}
+  .tabbar svg{width:24px;height:24px}
+  .tabbar .dot{position:absolute;top:0;right:10px;min-width:18px;height:18px;border-radius:999px;background:var(--y);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
+  @media (min-width:1000px){ .tabbar{display:none} }
 
-  .tip{background:var(--blue-soft);border:0}
-  .tip b{font-family:var(--head);font-weight:500}
-  .tip p{margin:4px 0 0;font-size:15px;color:#4f6377}
+  /* page titles */
+  .ptitle h1{margin:6px 0 0;font-weight:600;font-size:30px;line-height:1.2}
+  .ptitle h1 span{color:var(--y);font-weight:400}
+  .ptitle p{margin:6px 0 0;color:var(--muted);font-size:15px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px}
+  .narrow{max-width:720px}
 
-  /* page titles (other tabs) */
-  .ptitle{margin:22px 0 4px;text-align:left}
-  .ptitle .chip{display:inline-flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--terra);border-radius:10px;padding:2px 12px;font-size:13.5px;font-weight:700;letter-spacing:.5px}
-  .ptitle h2{font-family:var(--head);font-weight:300;font-size:34px;line-height:1.15;margin:8px 0 0}
-  .ptitle h2 b{font-weight:600;color:var(--terra)}
-  .ptitle p{margin:6px 0 0;color:var(--muted)}
-  .narrow{max-width:760px}
-
-  /* month bar */
-  .monthbar{display:flex;gap:8px;align-items:center;margin-top:14px}
-  .monthbar input{flex:1;text-align:center;font-family:var(--head)}
-  .round{width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--paper);font-size:20px;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
-
-  /* buttons */
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 18px;font-weight:700;cursor:pointer;background:var(--terra);color:#fff;font-size:16.5px}
-  .btn.sage{background:var(--sage)} .btn.ghost{background:transparent;border:1.5px solid var(--line2);color:var(--ink)}
-  .btn.rose{background:transparent;border:1.5px solid var(--rose);color:var(--rose)}
-  .btn.line{background:var(--line-green);font-size:19px;padding:14px 24px;border-radius:14px}
-  .btn.sm{padding:7px 14px;font-size:15px;border-radius:10px}
-  .btn:disabled{opacity:.5;cursor:default}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-  .pill{display:inline-block;border-radius:999px;padding:0 10px;font-size:12.5px;font-weight:700}
-  .pill.amber{background:var(--amber-soft);color:#94691a} .pill.sage{background:var(--sage-soft);color:var(--sage-dark)} .pill.rose{background:var(--rose-soft);color:#a84444} .pill.lav{background:var(--lav-soft);color:#6a58a0}
-
-  /* forms */
-  label{display:block;font-weight:600;margin:14px 0 4px}
-  label .req{color:var(--terra)}
-  input,select,textarea{width:100%;padding:11px 14px;border:1.5px solid var(--line2);border-radius:12px;background:#fff}
-  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--terra);box-shadow:0 0 0 3px var(--terra-soft)}
+  /* forms + buttons */
+  label{display:block;font-weight:500;margin:14px 0 4px;font-size:15px}
+  label .req{color:var(--y-dark)}
+  input,select,textarea{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--soft)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--y);background:#fff;box-shadow:0 0 0 3px var(--y-soft)}
   textarea{min-height:76px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .check{display:flex;gap:10px;align-items:center;font-weight:500;background:var(--sage-soft);border-radius:12px;padding:10px 12px}
-  .check input{width:22px;height:22px;accent-color:var(--sage)}
-
-  /* approve cards */
-  .acard{border-left:5px solid var(--amber);margin-top:12px}
-  .acard .tt{font-family:var(--head);font-weight:500;font-size:20px;margin:4px 0 2px}
-  .meta{font-size:14.5px;color:var(--muted)}
-
-  /* members */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:11px 18px;font-weight:600;cursor:pointer;background:var(--y);color:#fff;font-size:15.5px}
+  .btn.dark{background:var(--ink)} .btn.green{background:var(--green)}
+  .btn.ghost{background:var(--soft);color:var(--ink)}
+  .btn.redo{background:var(--red-soft);color:var(--red)}
+  .btn.line{background:var(--line-green);font-size:18px;padding:14px 24px}
+  .btn.sm{padding:7px 14px;font-size:14px;border-radius:12px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .check{display:flex;gap:10px;align-items:center;font-weight:400;background:var(--y-soft);border-radius:14px;padding:10px 12px}
+  .check input{width:22px;height:22px;accent-color:var(--y)}
+  .meta{font-size:14px;color:var(--muted)}
+  .lrow{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lrow:first-child{border-top:0}
+  .lrow .tx{flex:1;min-width:0}
+  .lrow .tt{font-weight:600}
   .member{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
   .member:first-child{border-top:0}
-  .member .n{flex:1;min-width:140px;font-weight:600;display:flex;align-items:center;gap:10px}
+  .member .n{flex:1;min-width:150px;font-weight:500;display:flex;align-items:center;gap:10px}
   .member select{width:auto}
   @media (max-width:600px){ .member .n{flex:1 1 100%} .member select{flex:1} }
 
   /* modal / toast */
-  .modal{position:fixed;inset:0;background:rgba(59,51,48,.45);display:none;align-items:flex-end;justify-content:center;z-index:40}
+  .modal{position:fixed;inset:0;background:rgba(31,36,48,.4);display:none;align-items:flex-end;justify-content:center;z-index:40}
   .modal.open{display:flex}
-  .sheet{background:var(--paper);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px 18px 28px}
-  .sheet h2{font-family:var(--head);font-weight:300;font-size:26px;margin:0}
-  @media (min-width:700px){.modal{align-items:center}.sheet{border-radius:24px}}
-  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;z-index:50;max-width:90%;display:none;font-weight:600}
+  .sheet{background:var(--panel);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px 18px 28px}
+  .sheet h2{margin:0;font-weight:600;font-size:24px}
+  @media (min-width:700px){.modal{align-items:center}.sheet{border-radius:26px}}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;z-index:50;max-width:90%;display:none}
 
   /* login */
-  .hero{text-align:center;padding:34px 8px 10px}
-  .hero .when{display:inline-flex;gap:8px;align-items:center;background:var(--terra-soft);border-left:4px solid var(--terra);border-radius:10px;padding:3px 12px;font-family:var(--head);font-size:14px;letter-spacing:1px}
-  .hero h1{font-family:var(--head);font-weight:300;font-size:44px;line-height:1.1;margin:16px 0 0}
-  .hero h1 b{display:block;font-weight:600;color:var(--terra)}
-  .hero p{color:var(--muted);margin:10px auto 0;max-width:420px}
-  .feat{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
-  .feat span{background:var(--paper);border:1px solid var(--line);border-left:4px solid;border-radius:10px;padding:3px 12px;font-size:15px}
+  .login{max-width:520px;margin:8vh auto 0;background:var(--panel);border-radius:30px;box-shadow:var(--shadow);padding:34px 26px;text-align:center}
+  .login h1{margin:14px 0 0;font-weight:600;font-size:32px;line-height:1.2}
+  .login h1 span{display:block;color:var(--y);font-weight:400}
+  .login p{color:var(--muted);margin:12px 0 0}
 </style>
 </head>
 <body>
-<header><div class="row">
-  <div class="logo">
-    <i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 20V10a6 6 0 0 1 12 0v10"/></svg></i>
-    <div><b>ปฏิทินกลาง</b><span>Christ's Vision Church</span></div>
-  </div>
-  <nav class="topnav" id="topnav"></nav>
-  <div class="me" id="me"></div>
-</div></header>
-
-<div class="wrap" id="app"><div class="card empty" style="margin-top:24px">กำลังโหลด...</div></div>
+<div id="root"><div class="login"><p>กำลังโหลด...</p></div></div>
 <nav class="tabbar" id="tabbar" style="display:none"></nav>
-<button class="fab" id="fab" style="display:none" onclick="go('propose')" aria-label="เสนองาน">+</button>
-
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -244,53 +230,57 @@ const LINE_PROVIDER = 'custom:line';
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (s) => document.querySelector(s);
-const app = $('#app');
+const root = $('#root');
 
 const ROLE_TH = { pending:'รอเปิดสิทธิ์', staff:'สต๊าฟ', head:'หัวหน้าฝ่าย', admin:'แอดมิน' };
 const STATUS_TH = { pending:'รอประชุม', approved:'ผ่านประชุม', rejected:'ไม่ผ่าน' };
-const STATUS_PILL = { pending:'amber', approved:'sage', rejected:'rose' };
+const STATUS_CHIP = { pending:'', approved:'green', rejected:'red' };
 const WD = ['จ','อ','พ','พฤ','ศ','ส','อา'];
-const TINTS = ['terra','sage','lav','blue','amber'];
 
-const state = { user:null, me:null, tab:'today', day:todayStr(), month:todayStr().slice(0,7), pendingCount:0, verses:null };
+const state = { user:null, me:null, tab:'today', day:todayStr(), calMonth:todayStr().slice(0,7), pendingCount:0, verses:null };
 
-// ====== ไอคอน ======
 const IC = {
   today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   month:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   propose:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>',
   approve:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12 3 3 5-6"/></svg>',
   members:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5"/></svg>',
-  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>',
-  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>',
-  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-6-5.7-6-11a6 6 0 0 1 12 0c0 5.3-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>',
 };
 
 // ====== ตัวช่วย ======
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function todayStr(){ const d=new Date(); return fmtD(d); }
 function parseD(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
 function fmtD(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function addDays(s,n){ const d=parseD(s); d.setDate(d.getDate()+n); return fmtD(d); }
+function dayDiff(a,b){ return Math.round((parseD(b)-parseD(a))/86400000); }
 function thDate(s,opt){ return parseD(s).toLocaleDateString('th-TH', opt || {weekday:'long', day:'numeric', month:'long', year:'numeric'}); }
 function thShort(s){ return parseD(s).toLocaleDateString('th-TH',{weekday:'short', day:'numeric', month:'short'}); }
 function hhmm(t){ return t ? t.slice(0,5) : ''; }
 function mins(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
 function timeText(e){ if(!e.start_time) return 'ทั้งวัน'; return hhmm(e.start_time) + (e.end_time ? '–'+hhmm(e.end_time) : ''); }
-function dayDiff(a,b){ return Math.round((parseD(b)-parseD(a))/86400000); }
-function spanText(e, dd){ return isMulti(e) ? `วันที่ ${dayDiff(e.event_date, dd)+1}/${dayDiff(e.event_date, e.end_date)+1}` : ''; }
 function wdIdx(s){ return (parseD(s).getDay()+6)%7; }
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display='none',2600); }
 function isRole(...r){ return state.me && r.includes(state.me.role); }
 const isHol = e => e.ministry === 'วันหยุด';
 const isMulti = e => e.end_date && e.end_date !== e.event_date;
-function hash(s){ let h=0; for (const c of String(s||'')) h=(h*31+c.charCodeAt(0))|0; return Math.abs(h); }
-function tint(e){ return isHol(e) ? 'rose' : TINTS[hash(e.ministry || e.person || e.title) % TINTS.length]; }
-function icoFor(e){ return isHol(e) ? IC.flag : e.start_time ? IC.clock : e.place ? IC.pin : IC.sun; }
+function spanText(e, dd){ return isMulti(e) ? `วันที่ ${dayDiff(e.event_date, dd)+1}/${dayDiff(e.event_date, e.end_date)+1}` : ''; }
 function shortName(n){ n = String(n||''); return n.includes('(') ? n.split('(')[0].trim() : n; }
 function initial(n){ const c = [...shortName(n)].find(ch => !'เแโใไ '.includes(ch)); return c || '?'; }
 function hoursText(m){ const h=m/60; return h>=1 ? (Number.isInteger(h)?h:h.toFixed(1))+' ชม.' : m+' นาที'; }
+function nowMins(){ const n=new Date(); return n.getHours()*60+n.getMinutes(); }
+function emoji(e){
+  const t = (e.title||'') + ' ' + (e.ministry||'');
+  if (isHol(e)) return '🌴';
+  if (t.includes('สะบาโต')) return '🕊️';
+  if (t.includes('เทศนา')) return '📖';
+  if (t.includes('นมัสการ')) return '🙏';
+  if (t.includes('ค่าย')) return '⛺';
+  if (t.includes('รีทรีท')) return '🌿';
+  if (/ประชุม|สัมมนา|อบรม|TOT|TTI|สอน/.test(t)) return '💬';
+  if (t.includes('เดินทาง') || t.includes('เที่ยว') || t.includes('ไป')) return '🚗';
+  return '📌';
+}
 
 // ====== ล็อกอิน ======
 async function loginLine(){
@@ -299,7 +289,6 @@ async function loginLine(){
   if (error) toast('เข้าสู่ระบบไม่สำเร็จ: ' + error.message);
 }
 async function logout(){ await sb.auth.signOut(); location.reload(); }
-
 async function loadMe(){
   const { data:{ user } } = await sb.auth.getUser();
   state.user = user;
@@ -313,58 +302,7 @@ async function loadMe(){
   state.me = data;
 }
 
-// ====== โครงหน้า ======
-function tabsList(){
-  const t = [['today','วันนี้'],['month','ทั้งเดือน']];
-  if (isRole('head','admin')) t.push(['propose','เสนองาน']);
-  if (isRole('admin')) t.push(['approve','อนุมัติ'],['members','สมาชิก']);
-  return t;
-}
-function renderChrome(){
-  const me = $('#me'), ok = state.user && state.me && state.me.role !== 'pending';
-  if (!state.user) me.innerHTML = '';
-  else {
-    const n = state.me?.display_name || '';
-    me.innerHTML = `<div class="nmbox nm">${esc(n)}<small>${esc(ROLE_TH[state.me?.role]||'')}</small></div>
-      <div class="avatar" title="${esc(n)}">${esc(initial(n))}</div>
-      <button class="linkbtn" onclick="logout()">ออก</button>`;
-  }
-  const tabs = ok ? tabsList() : [];
-  $('#topnav').innerHTML = tabs.map(([k,l]) => `<button class="${state.tab===k?'on':''}" onclick="go('${k}')">${l}${k==='approve'&&state.pendingCount?`<span class="cnt">${state.pendingCount}</span>`:''}</button>`).join('');
-  const bar = $('#tabbar');
-  bar.style.display = ok ? '' : 'none';
-  bar.innerHTML = tabs.map(([k,l]) => `<button class="${state.tab===k?'on':''}" onclick="go('${k}')">${IC[k]}${l}${k==='approve'&&state.pendingCount?`<span class="dot">${state.pendingCount}</span>`:''}</button>`).join('');
-  $('#fab').style.display = ok && isRole('head','admin') && ['today','month'].includes(state.tab) ? '' : 'none';
-}
-
-async function render(){
-  if (isRole('admin')) {
-    const { count } = await sb.from('cal_events').select('id',{count:'exact',head:true}).eq('status','pending');
-    state.pendingCount = count || 0;
-  }
-  renderChrome();
-  if (!state.user) {
-    app.innerHTML = `<div class="hero">
-      <span class="when">${esc(new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}))} · วันนี้</span>
-      <h1>วันนี้ของเรา<b>ใครทำอะไรบ้าง</b></h1>
-      <p>ปฏิทินกลางสำหรับสต๊าฟ Christ's Vision Church ดูได้ว่าตอนนี้มีงานอะไร งานต่อไปคืออะไร และใครรับผิดชอบ</p>
-      <div style="margin-top:24px"><button class="btn line" onclick="loginLine()">เข้าสู่ระบบด้วย LINE</button></div>
-      <p class="small">ล็อกอินครั้งแรกครั้งเดียว ครั้งต่อไปเปิดลิงก์ก็เห็นปฏิทินเลย</p>
-      <div class="feat"><span style="border-left-color:var(--terra)">ตอนนี้มีอะไร</span><span style="border-left-color:var(--sage)">ตารางทั้งวัน</span><span style="border-left-color:var(--blue)">7 วันข้างหน้า</span><span style="border-left-color:var(--lav)">เสนองานเข้าประชุม</span></div>
-    </div>`;
-    return;
-  }
-  if (!state.me || state.me.role === 'pending') {
-    app.innerHTML = `<div class="hero"><span class="when">รอเปิดสิทธิ์</span>
-      <h1>สวัสดีคุณ<b>${esc(state.me?.display_name || '')}</b></h1>
-      <p>ระบบได้รับชื่อของคุณแล้ว แจ้งแอดมินให้เปิดสิทธิ์ แล้วกดปุ่มด้านล่าง</p>
-      <div style="margin-top:20px"><button class="btn" onclick="boot()">ลองใหม่</button></div></div>`;
-    return;
-  }
-  ({ today:viewToday, month:viewMonth, propose:viewPropose, approve:viewApprove, members:viewMembers })[state.tab]();
-}
-function go(t){ state.tab=t; window.scrollTo(0,0); render(); }
-
+// ====== ข้อมูล ======
 async function fetchRange(from, to, statuses=['approved']){
   const { data, error } = await sb.from('cal_events').select('*')
     .in('status', statuses).lte('event_date', to)
@@ -374,169 +312,212 @@ async function fetchRange(from, to, statuses=['approved']){
   return data;
 }
 function onDay(e, d){ return e.event_date <= d && (e.end_date || e.event_date) >= d; }
-function sortDay(list){ return list.sort((a,b)=> isHol(b) - isHol(a) || (a.start_time||'').localeCompare(b.start_time||'')); }
-function editBtn(e){ return isRole('admin') ? `<button class="linkbtn edit" onclick="openEdit(${e.id})">แก้ไข</button>` : ''; }
-
-// ภาพประกอบการ์ดทักทาย (หน้าต่าง ดวงอาทิตย์ ต้นไม้ ไม้กางเขน)
-function greetArt(){
-  return `<svg viewBox="0 0 420 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-    <rect x="210" y="26" width="150" height="120" rx="14" fill="#fbeee4" stroke="#e9b99c" stroke-width="3"/>
-    <path d="M285 26v120M210 86h150" stroke="#e9b99c" stroke-width="3"/>
-    <circle cx="320" cy="62" r="18" fill="#f2b26b"/>
-    <path d="M218 140c22-22 44-22 66 0M282 140c22-28 50-28 72 0" fill="#c9d8b8"/>
-    <rect x="378" y="70" width="6" height="56" rx="3" fill="#d9774b" opacity=".75"/><rect x="364" y="84" width="34" height="6" rx="3" fill="#d9774b" opacity=".75"/>
-    <rect x="150" y="176" width="270" height="10" rx="5" fill="#e3b08f"/>
-    <rect x="168" y="186" width="8" height="54" fill="#d7a07f"/><rect x="390" y="186" width="8" height="54" fill="#d7a07f"/>
-    <path d="M180 176c0-24 10-36 22-36s22 12 22 36z" fill="#9cb487"/><rect x="192" y="160" width="20" height="16" rx="4" fill="#d9774b"/>
-    <rect x="300" y="150" width="56" height="26" rx="4" fill="#fffaf6" stroke="#e3b08f" stroke-width="2"/><path d="M328 150v26" stroke="#e3b08f" stroke-width="2"/>
-    <circle cx="250" cy="166" r="9" fill="#fffaf6" stroke="#e3b08f" stroke-width="2"/>
-  </svg>`;
-}
-// ข้อพระคัมภีร์ประจำวัน: ทุกคนเห็นข้อเดียวกันในวันเดียวกัน
+function sortDay(list){ return list.sort((a,b)=> isHol(b) - isHol(a) || (!!a.start_time) - (!!b.start_time) || (a.start_time||'').localeCompare(b.start_time||'')); }
 async function loadVerses(){
   if (state.verses) return state.verses;
   const { data } = await sb.from('cal_verses').select('id,ref,verse').eq('active', true).order('id');
-  state.verses = data || [];
-  return state.verses;
+  return (state.verses = data || []);
 }
 function verseFor(d){
   const v = state.verses || []; if (!v.length) return null;
-  const dt = parseD(d), start = new Date(dt.getFullYear(), 0, 1);
-  const doy = Math.round((dt - start) / 86400000);
-  return v[(dt.getFullYear() * 366 + doy) % v.length];
+  const dt = parseD(d), doy = Math.round((dt - new Date(dt.getFullYear(),0,1)) / 86400000);
+  return v[(dt.getFullYear()*366 + doy) % v.length];
 }
-function greetWord(){ const h=new Date().getHours(); return h<12 ? 'สวัสดีตอนเช้า' : h<17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น'; }
+function monthRange(m){ const [y,mm]=m.split('-').map(Number); return [m+'-01', m+'-'+String(new Date(y,mm,0).getDate()).padStart(2,'0')]; }
+
+// ====== โครงหน้า ======
+function tabsList(){
+  const t = [['today','วันนี้'],['month','ทั้งเดือน']];
+  if (isRole('head','admin')) t.push(['propose','เสนองาน']);
+  if (isRole('admin')) t.push(['approve','อนุมัติ'],['members','สมาชิก']);
+  return t;
+}
+function go(t){ state.tab=t; if (t==='today') state.calMonth = state.day.slice(0,7); window.scrollTo(0,0); render(); }
+function pickDay(d){ state.day = d; state.calMonth = d.slice(0,7); if (state.tab!=='month') state.tab='today'; render(); }
+function shiftDay(n){ pickDay(addDays(state.day, n)); }
+function shiftCal(n){ const [y,m]=state.calMonth.split('-').map(Number); const d=new Date(y,m-1+n,1); state.calMonth=fmtD(d).slice(0,7); render(); }
+
+function brandHTML(){ return `<div class="brand"><i>C</i><div>ปฏิทินกลาง<small>Christ's Vision Church</small></div></div>`; }
+
+async function render(){
+  if (!state.user || !state.me || state.me.role === 'pending') { $('#tabbar').style.display='none'; return renderGate(); }
+  if (isRole('admin')) {
+    const { count } = await sb.from('cal_events').select('id',{count:'exact',head:true}).eq('status','pending');
+    state.pendingCount = count || 0;
+  }
+  const tabs = tabsList();
+  const bar = $('#tabbar'); bar.style.display='';
+  bar.innerHTML = tabs.map(([k,l]) => `<button class="${state.tab===k?'on':''}" onclick="go('${k}')">${IC[k]}${l}${k==='approve'&&state.pendingCount?`<span class="dot">${state.pendingCount}</span>`:''}</button>`).join('');
+
+  const [calFrom, calTo] = monthRange(state.calMonth);
+  const [d7] = [state.day];
+  const [calList, weekList] = await Promise.all([fetchRange(calFrom, calTo), fetchRange(addDays(d7,1), addDays(d7,7)), loadVerses()]);
+
+  const n = state.me.display_name || '';
+  root.innerHTML = `
+  <div class="mtop">${brandHTML()}<div style="display:flex;align-items:center;gap:10px"><div class="av">${esc(initial(n))}</div><button class="edit" onclick="logout()">ออก</button></div></div>
+  <div class="shell">
+    <aside class="side">
+      ${brandHTML()}
+      <div class="menu">${tabs.map(([k,l]) => `<button class="${state.tab===k?'on':''}" onclick="go('${k}')">${IC[k]}${l}${k==='approve'&&state.pendingCount?`<span class="cnt">${state.pendingCount}</span>`:''}</button>`).join('')}</div>
+      ${pinnedHTML(weekList)}
+      <div class="sh"><h3>ปฏิทิน</h3><button onclick="go('month')">ดูทั้งเดือน</button></div>
+      ${miniCal(calList)}
+    </aside>
+    <main class="main" id="main"></main>
+    <aside class="right">
+      <div class="profile"><div class="nm">${esc(n)}<small>${esc(ROLE_TH[state.me.role]||'')}</small><button onclick="logout()">ออกจากระบบ</button></div><div class="av">${esc(initial(n))}</div></div>
+      <div id="nowbox"></div>
+      ${verseHTML()}
+      ${promoHTML()}
+    </aside>
+  </div>`;
+  ({ today:viewToday, month:() => viewMonth(calList), propose:viewPropose, approve:viewApprove, members:viewMembers })[state.tab]();
+}
+
+function renderGate(){
+  if (!state.user) {
+    root.innerHTML = `<div class="login">
+      <div style="display:flex;justify-content:center">${brandHTML()}</div>
+      <h1>ตารางวันนี้<span>ใครทำอะไรบ้าง</span></h1>
+      <p>ปฏิทินกลางสำหรับสต๊าฟ Christ's Vision Church ดูได้ว่าตอนนี้มีงานอะไร งานต่อไปคืออะไร และใครรับผิดชอบ</p>
+      <div style="margin-top:24px"><button class="btn line" onclick="loginLine()">เข้าสู่ระบบด้วย LINE</button></div>
+      <p class="small">ล็อกอินครั้งแรกครั้งเดียว ครั้งต่อไปเปิดลิงก์ก็เห็นปฏิทินเลย</p></div>`;
+    return;
+  }
+  root.innerHTML = `<div class="login">
+    <div style="display:flex;justify-content:center">${brandHTML()}</div>
+    <h1>สวัสดีคุณ<span>${esc(state.me?.display_name || '')}</span></h1>
+    <p>ระบบได้รับชื่อของคุณแล้ว แจ้งแอดมินให้เปิดสิทธิ์ แล้วกดปุ่มด้านล่าง</p>
+    <div class="actions" style="justify-content:center"><button class="btn" onclick="boot()">ลองใหม่</button><button class="btn ghost" onclick="logout()">ออกจากระบบ</button></div></div>`;
+}
+
+// ปักหมุด: งาน 7 วันข้างหน้า (งานหลายวันขึ้นครั้งเดียว)
+function pinnedHTML(list){
+  const seen = new Set(), items = [];
+  for (let i=1;i<=7;i++){ const dd = addDays(state.day,i);
+    sortDay(list.filter(e => onDay(e,dd) && !seen.has(e.id))).forEach(e => { seen.add(e.id); items.push([dd,e]); }); }
+  const show = items.slice(0,4);
+  return `<div class="sh"><h3>7 วันข้างหน้า</h3><button onclick="go('month')">ดูทั้งหมด</button></div>
+    ${show.length ? show.map(([dd,e],i) => `<div class="pin ${i===0?'first':''}"><span class="emo">${emoji(e)}</span><div>
+      <div class="t">${esc(e.title)}</div>
+      <div class="d">${esc(thShort(dd))}${e.start_time?' · '+esc(hhmm(e.start_time)):''}${isMulti(e)?' · '+esc(spanText(e,dd)):''}</div>
+      ${i===0 && e.person ? `<span class="chip">${esc(e.person)}</span>` : isHol(e) ? '<span class="chip red">วันหยุด</span>' : ''}
+    </div></div>`).join('') : '<div class="pin"><span class="muted small">ยังไม่มีงานใน 7 วันข้างหน้า</span></div>'}
+    ${items.length > 4 ? `<div class="small muted" style="margin:-2px 0 10px 4px">และอีก ${items.length-4} งาน</div>` : ''}
+    ${isRole('head','admin') ? `<button class="pin add" onclick="go('propose')"><span class="emo">+</span><b style="font-weight:600">เสนองานใหม่</b></button>` : ''}`;
+}
+
+function miniCal(list){
+  const [y,m] = state.calMonth.split('-').map(Number);
+  const first = new Date(y,m-1,1), start = addDays(fmtD(first), -((first.getDay()+6)%7));
+  let cells = '';
+  for (let i=0;i<42;i++){
+    const dd = addDays(start,i), inM = dd.slice(0,7) === state.calMonth;
+    if (i>=35 && !inM) break;
+    const evs = list.filter(e => onDay(e,dd)), hol = evs.some(isHol);
+    cells += `<button class="dc ${inM?'':'out'} ${dd===todayStr()?'today':''} ${dd===state.day?'sel':''}" onclick="pickDay('${dd}')">${parseD(dd).getDate()}${evs.length && inM ? `<i class="dot ${hol?'hol':''}"></i>`:''}</button>`;
+  }
+  const title = first.toLocaleDateString('th-TH',{month:'long', year:'numeric'});
+  return `<div class="cal"><div class="calhead"><b>${esc(title)}</b><button class="arrow" onclick="shiftCal(-1)">‹</button><button class="arrow" onclick="shiftCal(1)">›</button></div>
+    <div class="grid7">${WD.map((w,i)=>`<div class="wd ${i===6?'sun':''}">${w}</div>`).join('')}${cells}</div></div>`;
+}
+
+function verseHTML(){
+  const v = verseFor(state.day);
+  return `<div class="w"><div class="lbl">ข้อพระคัมภีร์ประจำวัน</div>${v ? `<div class="verse">“${esc(v.verse)}”</div><div class="ref">${esc(v.ref)}</div>` : '<div class="verse">ขอให้เป็นวันที่ดี ทำทีละอย่างนะ</div>'}</div>`;
+}
+function promoHTML(){
+  if (isRole('admin') && state.pendingCount) return `<div class="w promo"><h4>มี ${state.pendingCount} งาน<br>รอเข้าประชุม</h4><p>เปิดหน้าอนุมัติตอนประชุม กดผ่านแล้วงานจะขึ้นปฏิทินทันที</p><button class="go" onclick="go('approve')">→</button></div>`;
+  if (isRole('head','admin')) return `<div class="w promo"><h4>มีงานใหม่<br>จะเสนอ?</h4><p>กดปุ่ม + เพื่อส่งงานเข้าวาระประชุม งานจะขึ้นปฏิทินเมื่อผ่านที่ประชุมแล้ว</p><button class="go" onclick="go('propose')">→</button></div>`;
+  return `<div class="w promo"><h4>ดูวันอื่น</h4><p>แตะวันที่ในปฏิทินเล็ก หรือกดลูกศรข้างวันที่ เพื่อดูงานของวันอื่น</p></div>`;
+}
 
 // ====== หน้า วันนี้ ======
 async function viewToday(){
-  const d = state.day, isToday = d === todayStr();
-  const [list] = await Promise.all([fetchRange(d, addDays(d, 7)), loadVerses()]);
-  const verse = verseFor(d);
-  const today = sortDay(list.filter(e => onDay(e, d)));
-  const allday = today.filter(e => !e.start_time);
-  const timed = today.filter(e => e.start_time);
-
-  // ตอนนี้ / ถัดไป
-  const nowM = new Date().getHours()*60 + new Date().getMinutes();
+  const d = state.day, isToday = d === todayStr(), past = d < todayStr();
+  const list = sortDay((await fetchRange(d, d)).filter(e => onDay(e, d)));
+  const nowM = nowMins();
   const endM = e => e.end_time ? mins(e.end_time) : mins(e.start_time) + 60;
+  const timed = list.filter(e => e.start_time && (!isMulti(e) || e.event_date === d));
   const current = isToday ? timed.find(e => mins(e.start_time) <= nowM && nowM < endM(e)) : null;
+
+  const rows = list.map(e => {
+    const hol = isHol(e), first = !isMulti(e) || e.event_date === d;
+    const hasTime = e.start_time && first;
+    let cls = hol ? 'hol' : 'allday', mark = '<span></span><span></span>';
+    if (hasTime) {
+      const done = past || (isToday && endM(e) <= nowM), now = e === current;
+      cls = now ? 'now' : done ? 'done' : '';
+      if (done) mark = '<b>✓</b><span></span>';
+    } else if (past) { cls = hol ? 'hol' : 'done'; mark = '<b>✓</b><span></span>'; }
+    const sub = [isMulti(e) ? spanText(e,d)+' (ถึง '+thShort(e.end_date)+')' : '', e.person ? 'ผู้รับผิดชอบ '+esc(e.person) : '', e.place ? 'ที่ '+esc(e.place) : '', e.note ? esc(e.note) : ''].filter(Boolean);
+    return `<div class="row"><div class="mk">${mark}<span></span></div>
+      <div class="card ${cls}">${e===current?'<span class="badge">ตอนนี้</span>':''}
+        <span class="emo">${emoji(e)}</span>
+        <div class="tx"><div class="tt">${esc(e.title)}</div>${sub.length?`<ul>${sub.map(s=>`<li>${s}</li>`).join('')}</ul>`:''}
+          ${isRole('admin') ? `<button class="edit" onclick="openEdit(${e.id})">แก้ไข</button>` : ''}</div>
+        <div class="tm">${hol ? 'วันหยุด' : hasTime ? esc(hhmm(e.start_time)) + (e.end_time?'<br>'+esc(hhmm(e.end_time)):'') : 'ทั้งวัน'}</div>
+      </div></div>`;
+  }).join('');
+
+  $('#main').innerHTML = `
+    <div class="mhead"><div>
+      <h1>${isToday ? 'ตารางวันนี้' : past ? 'ตารางวันที่ผ่านมา' : 'ตารางวันข้างหน้า'}</h1>
+      <h2>${esc(thDate(d,{weekday:'long'}))} ${parseD(d).getDate()} <span style="display:flex;gap:6px"><button class="arrow" onclick="shiftDay(-1)" aria-label="วันก่อน">‹</button><button class="arrow" onclick="shiftDay(1)" aria-label="วันถัดไป">›</button></span>${isToday?'':'<button class="todaybtn" onclick="pickDay(todayStr())">กลับมาวันนี้</button>'}</h2>
+      <div class="muted small">${esc(thDate(d,{day:'numeric',month:'long',year:'numeric'}))} · ${list.length} งาน</div>
+    </div>${isRole('head','admin') ? '<button class="plus" onclick="go(\'propose\')" aria-label="เสนองาน">+</button>' : ''}</div>
+    <div class="tl">${rows || '<div class="empty">ไม่มีงานในวันนี้ พักได้เต็มที่</div>'}</div>`;
+
+  // กล่องนาฬิกา / ตอนนี้
   const upcoming = timed.filter(e => !isToday || mins(e.start_time) > nowM);
   const next = upcoming.find(e => e !== current);
-  let nowHTML;
+  let nowHTML = '';
   if (current) {
     const pct = Math.min(100, Math.round((nowM - mins(current.start_time)) / (endM(current) - mins(current.start_time)) * 100));
-    const left = endM(current) - nowM;
-    nowHTML = `<div class="nowhead"><b>ตอนนี้</b><span>เหลือ ${hoursText(left)}</span></div>
-      <div class="nowtitle">${esc(current.title)}</div>
-      <div class="meta">${esc(timeText(current))}${current.person?' · '+esc(current.person):''}${current.place?' · ที่ '+esc(current.place):''}</div>
-      <div class="bar"><i style="width:${pct}%"></i></div>`;
+    nowHTML = `<div class="nowt">ตอนนี้: ${esc(current.title)}</div><div class="nows">${esc(timeText(current))}${current.person?' · '+esc(current.person):''}</div><div class="bar"><i style="width:${pct}%"></i></div>`;
   } else if (next) {
-    nowHTML = `<div class="nowhead"><b>${isToday ? 'งานถัดไป' : 'งานแรกของวัน'}</b><span>${isToday ? 'อีก '+hoursText(mins(next.start_time)-nowM) : ''}</span></div>
-      <div class="nowtitle">${esc(next.title)}</div>
-      <div class="meta">${esc(timeText(next))}${next.person?' · '+esc(next.person):''}${next.place?' · ที่ '+esc(next.place):''}</div>`;
-  } else if (allday.length) {
-    const a = allday.find(e => !isHol(e)) || allday[0];
-    nowHTML = `<div class="nowhead"><b>${isToday ? 'วันนี้' : 'วันนั้น'}</b><span>ทั้งวัน</span></div>
-      <div class="nowtitle">${esc(a.title)}</div>
-      <div class="meta">${[a.person?esc(a.person):'', a.place?'ที่ '+esc(a.place):''].filter(Boolean).join(' · ') || (isHol(a)?'วันหยุด':'')}</div>`;
+    nowHTML = `<div class="nowt">${isToday ? 'ถัดไป' : 'งานแรก'}: ${esc(next.title)}</div><div class="nows">${esc(timeText(next))}${isToday ? ' · อีก '+hoursText(mins(next.start_time)-nowM) : ''}</div>`;
   } else {
-    nowHTML = `<div class="nowhead"><b>${isToday ? 'ตอนนี้' : 'วันนั้น'}</b><span></span></div><div class="nowtitle">ว่าง ไม่มีงาน</div><div class="meta">พักได้เต็มที่</div>`;
+    nowHTML = `<div class="nowt">${list.length ? 'ไม่มีงานที่มีเวลานัด' : 'ว่าง ไม่มีงาน'}</div>`;
   }
-  const after = current ? upcoming.find(e => e !== current) : (next ? upcoming[upcoming.indexOf(next)+1] : null);
-  if (after) nowHTML += `<div class="nextline">ถัดไป <b>${esc(hhmm(after.start_time))}</b> ${esc(after.title)}</div>`;
-
-  // ตารางทั้งวัน
-  let tl = '';
-  allday.forEach(e => { tl += tlRow(e, 'ทั้งวัน', false); });
-  timed.forEach((e, i) => {
-    if (i > 0) { const prevEnd = endM(timed[i-1]), gap = mins(e.start_time) - prevEnd;
-      if (gap >= 30) tl += `<div class="gap"><span class="tm"></span><div>ว่าง ${hoursText(gap)}</div></div>`; }
-    tl += tlRow(e, hhmm(e.start_time), e === current);
-  });
-
-  // 7 วันข้างหน้า
-  let wk = ''; const weekIds = new Set();
-  for (let i=1;i<=7;i++){
-    const dd = addDays(d,i); const items = sortDay(list.filter(e => onDay(e, dd)));
-    items.forEach(e => weekIds.add(e.id));
-    if (items.length) wk += `<div class="wkday">${esc(thDate(dd,{weekday:'long',day:'numeric',month:'short'}))}</div>` + items.map(e => wkRow(e, dd)).join('');
-  }
-
-  const name = shortName(state.me.display_name);
-  $('#app').innerHTML = `<div class="grid">
-    <section class="greet a-greet">
-      <div class="art">${greetArt()}</div>
-      <div class="daynav">
-        <button onclick="shiftDay(-1)" aria-label="วันก่อน">‹</button>
-        ${isToday ? '' : '<button class="today" onclick="state.day=todayStr();render()">วันนี้</button>'}
-        <button onclick="shiftDay(1)" aria-label="วันถัดไป">›</button>
-      </div>
-      <div class="msg">
-        <h2>${isToday ? `${greetWord()}, <b>${esc(name)}</b>` : `<b>${esc(thDate(d,{weekday:'long'}))}</b>`}</h2>
-        <p>${esc(thDate(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))} · ${today.length ? `มี ${today.length} งาน` : 'ไม่มีงาน'}</p>
-        ${verse ? `<p class="verse">“${esc(verse.verse)}”</p><p class="ref">${esc(verse.ref)}</p>` : (isToday ? '<p class="q">ทำทีละอย่าง ขอให้เป็นวันที่ดีนะ</p>' : '')}
-      </div>
-    </section>
-
-    <section class="card nowcard a-now">${nowHTML}</section>
-
-    <div class="a-left"><section class="card"><h3>สรุป${isToday?'วันนี้':'วันนั้น'}</h3>
-      <div class="stats">
-        <div class="stat blue"><b>${today.length}</b><span>งาน${isToday?'วันนี้':''}</span></div>
-        <div class="stat green"><b>${weekIds.size}</b><span>อีก 7 วัน</span></div>
-        <div class="stat amber"><b>${isRole('admin') ? state.pendingCount : timed.length}</b><span>${isRole('admin') ? 'รอประชุม' : 'มีเวลานัด'}</span></div>
-      </div></section>
-    <section class="card tip"><b>เคล็ดลับ</b>
-      <p>${isRole('head','admin') ? 'มีงานใหม่ กดปุ่ม + เพื่อเสนองานเข้าวาระประชุม งานจะขึ้นปฏิทินเมื่อผ่านที่ประชุมแล้ว' : 'กดลูกศร ‹ › บนการ์ดด้านบน เพื่อดูงานของวันอื่น'}</p></section></div>
-
-    <section class="card a-day"><h3>ตาราง${isToday?'วันนี้':'วันนั้น'} <small>${today.length} งาน</small></h3>
-      <div class="tl">${tl || '<div class="empty">ไม่มีงานในวันนี้</div>'}</div></section>
-
-    <section class="card a-week"><h3>7 วันข้างหน้า <small>${weekIds.size} งาน</small></h3>
-      <div class="wk">${wk || '<div class="empty">ยังไม่มีงาน</div>'}</div></section>
-  </div>`;
+  $('#nowbox').innerHTML = `<div class="w"><div class="clock" id="clock"></div><div class="lbl">${isToday ? 'เวลาตอนนี้' : 'กำลังดู '+esc(thShort(d))}</div>${nowHTML}
+    <div class="stats"><div><b>${list.length}</b><span>งานวันนี้</span></div><div><b>${timed.length}</b><span>มีเวลานัด</span></div><div><b>${list.filter(e=>e.person).length}</b><span>มีคนดูแล</span></div></div></div>`;
+  tick();
 }
-function tlRow(e, tm, isNow){
-  const sub = [isMulti(e) ? spanText(e, state.day)+' (ถึง '+thShort(e.end_date)+')' : '', e.person ? esc(e.person) : '', e.place ? 'ที่ '+esc(e.place) : '', e.note ? esc(e.note) : ''].filter(Boolean).join(' · ');
-  return `<div class="tlrow"><span class="tm">${esc(tm)}</span>
-    <div class="blk t-${tint(e)} ${isNow?'isnow':''} ${isRole('admin')?'has-edit':''}">${isNow?'<span class="nowtag">ตอนนี้</span>':''}
-      <span class="ico">${icoFor(e)}</span>
-      <div class="tx"><div class="tt">${esc(e.title)}</div>${sub?`<div class="sub">${sub}</div>`:''}${editBtn(e)}</div>
-      ${e.start_time && e.end_time ? `<span class="rng">${esc(timeText(e))}</span>` : isHol(e) ? '<span class="rng">วันหยุด</span>' : ''}
-    </div></div>`;
-}
-function wkRow(e, dd){
-  const sub = [isMulti(e) ? spanText(e, dd) : '', e.start_time && dd===e.event_date ? esc(timeText(e)) : (isMulti(e) ? '' : 'ทั้งวัน'), e.person ? esc(e.person) : '', e.place ? 'ที่ '+esc(e.place) : ''].filter(Boolean).join(' · ');
-  const d = parseD(dd);
-  return `<div class="wkrow t-${tint(e)} ${isRole('admin')?'has-edit':''}"><span class="dsq c-${tint(e)}"><b>${d.getDate()}</b><span>${WD[wdIdx(dd)]}.</span></span>
-    <div class="tx"><div class="tt">${esc(e.title)}</div><div class="sub">${sub}</div>${editBtn(e)}</div></div>`;
-}
-function shiftDay(n){ state.day = addDays(state.day, n); render(); }
+function tick(){ const c = $('#clock'); if (c) c.innerHTML = new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}) + '<small>น.</small>'; }
+setInterval(tick, 20000);
 
 // ====== ทั้งเดือน ======
-async function viewMonth(){
-  const [y,m] = state.month.split('-').map(Number);
-  const from = state.month + '-01', last = new Date(y, m, 0).getDate();
-  const to = state.month + '-' + String(last).padStart(2,'0');
-  const list = await fetchRange(from, to);
-  let html = ''; const seen = new Set();
-  for (let i=1;i<=last;i++){
-    const dd = state.month + '-' + String(i).padStart(2,'0');
-    const items = sortDay(list.filter(e => onDay(e, dd)));
-    items.forEach(e => seen.add(e.id));
-    if (items.length) html += `<div class="wkday ${dd===todayStr()?'today':''}">${esc(thDate(dd,{weekday:'long',day:'numeric',month:'long'}))}${dd===todayStr()?' · วันนี้':''}</div>` + items.map(e => wkRow(e, dd)).join('');
+function viewMonth(list){
+  const [y,m] = state.calMonth.split('-').map(Number);
+  const first = new Date(y,m-1,1), start = addDays(fmtD(first), -((first.getDay()+6)%7));
+  let cells = '';
+  for (let i=0;i<42;i++){
+    const dd = addDays(start,i), inM = dd.slice(0,7) === state.calMonth;
+    if (i>=35 && !inM) break;
+    const evs = inM ? sortDay(list.filter(e => onDay(e,dd))) : [];
+    cells += `<button class="bc ${inM?'':'out'} ${dd===todayStr()?'today':''} ${dd===state.day?'sel':''}" onclick="selMonthDay('${dd}')">
+      <span class="n">${parseD(dd).getDate()}</span>
+      ${evs.slice(0,2).map(e=>`<span class="ev ${isHol(e)?'hol':''}">${esc(e.title)}</span>`).join('')}
+      ${evs.length>2?`<span class="more">+${evs.length-2} งาน</span>`:''}
+      <span class="dots">${evs.slice(0,4).map(e=>`<i class="${isHol(e)?'hol':''}"></i>`).join('')}</span></button>`;
   }
-  const t = new Date(y, m-1, 1).toLocaleDateString('th-TH',{month:'long', year:'numeric'}).split(' ');
-  app.innerHTML = `<div class="narrow">
-    <div class="ptitle"><span class="chip">ทั้งเดือน</span><h2>${esc(t[0])} <b>${esc(t.slice(1).join(' '))}</b></h2><p>${seen.size} งานในเดือนนี้</p></div>
-    <div class="monthbar">
-      <button class="round" onclick="shiftMonth(-1)" aria-label="เดือนก่อน">‹</button>
-      <input type="month" value="${state.month}" onchange="state.month=this.value;render()">
-      <button class="round" onclick="shiftMonth(1)" aria-label="เดือนถัดไป">›</button>
-    </div>
-    <div class="card" style="margin-top:14px"><div class="wk" style="margin-top:0">${html || '<div class="empty">ไม่มีงานในเดือนนี้</div>'}</div></div></div>`;
+  const sel = state.day.slice(0,7) === state.calMonth ? state.day : null;
+  const dayItems = sel ? sortDay(list.filter(e => onDay(e, sel))) : [];
+  const title = first.toLocaleDateString('th-TH',{month:'long', year:'numeric'}).split(' ');
+  $('#main').innerHTML = `
+    <div class="mhead"><div class="ptitle"><h1>${esc(title[0])} <span>${esc(title.slice(1).join(' '))}</span></h1><p>แตะวันที่เพื่อดูรายละเอียด</p></div>
+      <div style="display:flex;gap:6px;margin-top:10px"><button class="arrow" style="width:40px;height:40px" onclick="shiftCal(-1)">‹</button><button class="arrow" style="width:40px;height:40px" onclick="shiftCal(1)">›</button></div></div>
+    <div class="bigcal" style="margin-top:16px"><div class="grid7">${WD.map((w,i)=>`<div class="wd ${i===6?'sun':''}">${w}</div>`).join('')}${cells}</div></div>
+    ${sel ? `<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-weight:600">${esc(thDate(sel,{weekday:'long',day:'numeric',month:'long'}))}</b><button class="btn sm ghost" onclick="pickDayToday('${sel}')">ดูแบบตาราง</button></div>
+      ${dayItems.length ? dayItems.map(e => `<div class="lrow"><span class="emo">${emoji(e)}</span><div class="tx"><div class="tt">${esc(e.title)}</div>
+        <div class="meta">${[isMulti(e)?spanText(e,sel):'', e.start_time && (!isMulti(e)||e.event_date===sel) ? esc(timeText(e)) : 'ทั้งวัน', e.person?esc(e.person):'', e.place?'ที่ '+esc(e.place):''].filter(Boolean).join(' · ')}</div>
+        ${isRole('admin')?`<button class="edit" onclick="openEdit(${e.id})">แก้ไข</button>`:''}</div></div>`).join('') : '<div class="empty">ไม่มีงานในวันนี้</div>'}</div>` : ''}`;
+  $('#nowbox').innerHTML = '';
 }
-function shiftMonth(n){ const [y,m]=state.month.split('-').map(Number); const d=new Date(y,m-1+n,1); state.month=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); render(); }
+function selMonthDay(d){ state.day = d; render(); }
+function pickDayToday(d){ state.day = d; go('today'); }
 
 // ====== ฟอร์มงาน ======
 function formHTML(e={}, mode='propose'){
@@ -568,16 +549,17 @@ function readForm(requirePerson){
 
 async function viewPropose(){
   const { data:mine } = await sb.from('cal_events').select('*').eq('submitted_by', state.user.id).order('created_at',{ascending:false}).limit(30);
-  app.innerHTML = `<div class="narrow">
-    <div class="ptitle"><span class="chip">เสนองาน</span><h2>มีงานใหม่ <b>ส่งเข้าประชุม</b></h2><p>งานจะขึ้นปฏิทินหลังผ่านที่ประชุมแล้วเท่านั้น</p></div>
-    <div class="card" style="margin-top:14px">
+  $('#main').innerHTML = `<div class="narrow">
+    <div class="ptitle"><h1>เสนองาน <span>เข้าวาระประชุม</span></h1><p>งานจะขึ้นปฏิทินหลังผ่านที่ประชุมแล้วเท่านั้น</p></div>
+    <div class="box">
       ${formHTML()}
       ${isRole('admin') ? '<label class="check"><input type="checkbox" id="f_direct"> ผ่านประชุมแล้ว ใส่เข้าปฏิทินทันที</label>' : ''}
       <div class="actions"><button class="btn" id="btnSend" onclick="sendPropose()">ส่งเข้าวาระประชุม</button></div>
     </div>
-    <div class="card" style="margin-top:14px"><h3>งานที่ฉันเสนอ <small>${(mine||[]).length} งาน</small></h3>
-      <div class="wk">${(mine||[]).length ? mine.map(e => `<div class="wkrow t-${tint(e)}"><span class="dsq c-${tint(e)}"><b>${parseD(e.event_date).getDate()}</b><span>${esc(parseD(e.event_date).toLocaleDateString('th-TH',{month:'short'}))}</span></span>
-        <div class="tx"><div class="tt">${esc(e.title)} <span class="pill ${STATUS_PILL[e.status]}">${STATUS_TH[e.status]}</span></div><div class="sub">${esc(e.person||'')}</div></div></div>`).join('') : '<div class="empty">ยังไม่เคยเสนองาน</div>'}</div></div></div>`;
+    <div class="sh"><h3>งานที่ฉันเสนอ</h3><span class="small muted">${(mine||[]).length} งาน</span></div>
+    <div class="box" style="margin-top:0">${(mine||[]).length ? mine.map(e => `<div class="lrow"><span class="emo">${emoji(e)}</span><div class="tx"><div class="tt">${esc(e.title)}</div>
+      <div class="meta">${esc(thShort(e.event_date))}${e.person?' · '+esc(e.person):''}</div><span class="chip ${STATUS_CHIP[e.status]}">${STATUS_TH[e.status]}</span></div></div>`).join('') : '<div class="empty">ยังไม่เคยเสนองาน</div>'}</div></div>`;
+  $('#nowbox').innerHTML = '';
 }
 async function sendPropose(){
   const row = readForm(true); if (!row) return;
@@ -591,27 +573,27 @@ async function sendPropose(){
   render();
 }
 
-// ====== อนุมัติ (แอดมิน) ======
+// ====== อนุมัติ ======
 async function viewApprove(){
   const { data } = await sb.from('cal_events').select('*').eq('status','pending').order('event_date');
   const ids = [...new Set((data||[]).map(e=>e.submitted_by).filter(Boolean))];
-  let names = {};
+  const names = {};
   if (ids.length) { const { data:m } = await sb.from('cal_members').select('user_id,display_name').in('user_id', ids); (m||[]).forEach(x=>names[x.user_id]=x.display_name); }
-  app.innerHTML = `<div class="narrow">
-    <div class="ptitle"><span class="chip">อนุมัติ</span><h2>วาระ <b>ประชุม</b></h2><p>เปิดหน้านี้ตอนประชุม งานไหนผ่าน กด "ผ่านประชุม" แล้วงานจะขึ้นปฏิทินทันที</p></div>
+  $('#main').innerHTML = `<div class="narrow">
+    <div class="ptitle"><h1>วาระ <span>ประชุม</span></h1><p>เปิดหน้านี้ตอนประชุม งานไหนผ่าน กด "ผ่านประชุม" แล้วงานจะขึ้นปฏิทินทันที</p></div>
     ${(data||[]).length ? data.map((e,i) => `
-      <div class="card acard">
-        <span class="pill amber">วาระที่ ${i+1}</span> ${isMulti(e)?'<span class="pill lav">หลายวัน</span>':''}
-        <div class="tt">${esc(e.title)}</div>
+      <div class="box"><div style="display:flex;gap:12px"><span class="emo" style="background:var(--y);color:#fff;font-size:15px;font-weight:600">${i+1}</span>
+        <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:18px">${esc(e.title)}</div>
         <div class="meta">${esc(thDate(e.event_date,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}${isMulti(e)?' ถึง '+esc(thShort(e.end_date)):''} · ${esc(timeText(e))}</div>
         <div class="meta">${[e.person?'ผู้รับผิดชอบ '+esc(e.person):'', e.place?'ที่ '+esc(e.place):'', e.ministry?'ฝ่าย'+esc(e.ministry):''].filter(Boolean).join(' · ')}</div>
         ${e.note?`<div class="meta">${esc(e.note)}</div>`:''}
         <div class="meta">เสนอโดย ${esc(names[e.submitted_by] || '-')}</div>
         <div class="actions">
-          <button class="btn sage sm" onclick="setStatus(${e.id},'approved')">ผ่านประชุม</button>
-          <button class="btn rose sm" onclick="setStatus(${e.id},'rejected')">ไม่ผ่าน</button>
+          <button class="btn green sm" onclick="setStatus(${e.id},'approved')">ผ่านประชุม</button>
+          <button class="btn redo sm" onclick="setStatus(${e.id},'rejected')">ไม่ผ่าน</button>
           <button class="btn ghost sm" onclick="openEdit(${e.id})">แก้ไข</button>
-        </div></div>`).join('') : '<div class="card empty" style="margin-top:14px">ไม่มีงานรอประชุม</div>'}</div>`;
+        </div></div></div></div>`).join('') : '<div class="box empty">ไม่มีงานรอประชุม</div>'}</div>`;
+  $('#nowbox').innerHTML = '';
 }
 async function setStatus(id, status){
   const { error } = await sb.from('cal_events').update({ status }).eq('id', id);
@@ -624,10 +606,10 @@ async function setStatus(id, status){
 async function openEdit(id){
   const { data:e } = await sb.from('cal_events').select('*').eq('id', id).single();
   if (!e) return;
-  $('#sheet').innerHTML = `<h2>แก้ไขงาน</h2><span class="pill ${STATUS_PILL[e.status]}">${STATUS_TH[e.status]}</span>
+  $('#sheet').innerHTML = `<h2>แก้ไขงาน</h2><span class="chip ${STATUS_CHIP[e.status]}">${STATUS_TH[e.status]}</span>
     ${formHTML(e,'edit')}
     <div class="actions" style="justify-content:space-between;margin-top:18px">
-      <button class="btn rose sm" onclick="delEvent(${id})">ลบงานนี้</button>
+      <button class="btn redo sm" onclick="delEvent(${id})">ลบงานนี้</button>
       <span style="display:flex;gap:8px"><button class="btn ghost" onclick="closeModal()">ยกเลิก</button><button class="btn" onclick="saveEdit(${id})">บันทึก</button></span>
     </div>`;
   $('#modal').classList.add('open');
@@ -649,32 +631,36 @@ async function delEvent(id){
   closeModal(); toast('ลบแล้ว'); render();
 }
 
-// ====== สมาชิก (แอดมิน) ======
+// ====== สมาชิก + ข้อพระคัมภีร์ (แอดมิน) ======
 async function viewMembers(){
   const [{ data }, { data:verses }] = await Promise.all([sb.from('cal_members').select('*').order('created_at'), sb.from('cal_verses').select('*').order('id')]);
   const order = { pending:0, admin:1, head:2, staff:3 };
   (data||[]).sort((a,b)=> order[a.role]-order[b.role]);
   const newCount = (data||[]).filter(m=>m.role==='pending').length;
-  app.innerHTML = `<div class="narrow">
-    <div class="ptitle"><span class="chip">สมาชิก</span><h2>ทีมงาน <b>และสิทธิ์</b></h2><p>ใครล็อกอินด้วย LINE ครั้งแรกจะขึ้นเป็น "ใหม่" เลือกระดับให้แล้วกดบันทึก${newCount?` · มีคนใหม่ ${newCount} คน`:''}</p></div>
-    <div class="card" style="margin-top:14px;padding:4px 16px">${(data||[]).map(m => `
-      <div class="member"><div class="n"><span class="avatar">${esc(initial(m.display_name))}</span>${esc(m.display_name||'-')} ${m.role==='pending'?'<span class="pill amber">ใหม่</span>':''}</div>
-        <select id="r_${m.user_id}" ${m.user_id===state.user.id?'disabled':''}>
-          ${Object.entries(ROLE_TH).map(([k,l])=>`<option value="${k}" ${m.role===k?'selected':''}>${l}</option>`).join('')}
-        </select>
-        ${m.user_id===state.user.id ? '<span class="small muted">(คุณ)</span>' : `<button class="btn sm" onclick="saveRole('${m.user_id}')">บันทึก</button>`}
+  $('#main').innerHTML = `<div class="narrow">
+    <div class="ptitle"><h1>สมาชิก <span>และสิทธิ์</span></h1><p>ใครล็อกอินด้วย LINE ครั้งแรกจะขึ้นเป็น "ใหม่" เลือกระดับให้แล้วกดบันทึก${newCount?` · มีคนใหม่ ${newCount} คน`:''}</p></div>
+    <div class="box">${(data||[]).map(m => `
+      <div class="member"><div class="n"><span class="av" style="width:36px;height:36px;border-radius:12px">${esc(initial(m.display_name))}</span>${esc(m.display_name||'-')} ${m.role==='pending'?'<span class="chip" style="margin:0">ใหม่</span>':''}</div>
+        <select id="r_${m.user_id}" ${m.user_id===state.user.id?'disabled':''}>${Object.entries(ROLE_TH).map(([k,l])=>`<option value="${k}" ${m.role===k?'selected':''}>${l}</option>`).join('')}</select>
+        ${m.user_id===state.user.id ? '<span class="small muted">(คุณ)</span>' : `<button class="btn sm dark" onclick="saveRole('${m.user_id}')">บันทึก</button>`}
       </div>`).join('') || '<div class="empty">ยังไม่มีสมาชิก</div>'}</div>
-    <div class="ptitle"><span class="chip">หนุนใจ</span><h2>ข้อพระคัมภีร์ <b>ประจำวัน</b></h2><p>ขึ้นบนการ์ดทักทายวันละข้อ ทุกคนเห็นข้อเดียวกัน วนไปเรื่อยๆ</p></div>
-    <div class="card" style="margin-top:14px">
+    <div class="ptitle" style="margin-top:30px"><h1>ข้อพระคัมภีร์ <span>ประจำวัน</span></h1><p>ขึ้นวันละข้อ ทุกคนเห็นข้อเดียวกัน วนไปเรื่อยๆ</p></div>
+    <div class="box">
       <label style="margin-top:0">ข้อพระคัมภีร์ <span class="req">*</span></label><textarea id="v_text" placeholder="พิมพ์หรือวางข้อพระคัมภีร์"></textarea>
       <label>อ้างอิง <span class="req">*</span></label><input id="v_ref" placeholder="เช่น สดุดี 23:1">
       <div class="actions"><button class="btn" onclick="addVerse()">เพิ่มข้อนี้</button></div>
     </div>
-    <div class="card" style="margin-top:14px;padding:4px 16px">${(verses||[]).map(v => `
-      <div class="vrow ${v.active?'':'off'}"><div class="tx"><b>${esc(v.ref)}</b>${esc(v.verse)}</div>
+    <div class="box">${(verses||[]).map(v => `
+      <div class="lrow" style="${v.active?'':'opacity:.5'}"><div class="tx"><div class="tt" style="color:var(--y-dark)">${esc(v.ref)}</div><div>${esc(v.verse)}</div></div>
         <button class="btn ghost sm" onclick="toggleVerse(${v.id},${!v.active})">${v.active?'ซ่อน':'แสดง'}</button>
-        <button class="btn rose sm" onclick="delVerse(${v.id})">ลบ</button></div>`).join('') || '<div class="empty">ยังไม่มีข้อพระคัมภีร์</div>'}</div>
-  </div>`;
+        <button class="btn redo sm" onclick="delVerse(${v.id})">ลบ</button></div>`).join('') || '<div class="empty">ยังไม่มีข้อพระคัมภีร์</div>'}</div></div>`;
+  $('#nowbox').innerHTML = '';
+}
+async function saveRole(uid){
+  const role = $('#r_'+uid).value;
+  const { error } = await sb.from('cal_members').update({ role }).eq('user_id', uid);
+  if (error) { toast('บันทึกไม่สำเร็จ'); return; }
+  toast('บันทึกสิทธิ์แล้ว'); render();
 }
 async function addVerse(){
   const verse = $('#v_text').value.trim(), ref = $('#v_ref').value.trim();
@@ -693,12 +679,6 @@ async function delVerse(id){
   const { error } = await sb.from('cal_verses').delete().eq('id', id);
   if (error) { toast('ลบไม่สำเร็จ'); return; }
   state.verses = null; toast('ลบแล้ว'); render();
-}
-async function saveRole(uid){
-  const role = $('#r_'+uid).value;
-  const { error } = await sb.from('cal_members').update({ role }).eq('user_id', uid);
-  if (error) { toast('บันทึกไม่สำเร็จ'); return; }
-  toast('บันทึกสิทธิ์แล้ว'); render();
 }
 
 // ====== เริ่ม ======
