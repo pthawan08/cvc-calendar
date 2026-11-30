@@ -130,6 +130,18 @@
   .edit{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer;padding:0;margin-top:4px}
   .card.done .edit,.card.now .edit{color:#7a6320}
   .empty{padding:24px 8px;text-align:center;color:var(--muted)}
+  .acts{display:flex;gap:14px;flex-wrap:wrap}
+  .addcal{border:0;background:none;color:var(--y-dark);font-size:13px;cursor:pointer;padding:0;margin-top:4px;font-weight:500}
+  .card.done .addcal,.card.now .addcal{color:#6b5310}
+  .opt{display:flex;align-items:center;gap:14px;width:100%;border:1.5px solid var(--line);background:var(--panel);border-radius:18px;padding:14px 16px;margin-top:10px;text-decoration:none;color:var(--ink);cursor:pointer;text-align:left}
+  .opt b{display:block;font-weight:600}
+  .opt span{font-size:13.5px;color:var(--muted)}
+  .opt .emo{background:var(--y-soft)}
+  .hint{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:13.5px;color:var(--ink2);margin-top:12px}
+  .steps{margin:6px 0 0;padding-left:20px;font-size:14px;color:var(--ink2)}
+  .copyrow{display:flex;gap:8px;margin-top:8px}
+  .copyrow input{font-size:12.5px}
+  .copyrow .btn{white-space:nowrap;flex:0 0 auto}
 
   /* right widgets */
   .profile{display:none;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
@@ -227,6 +239,7 @@
 const SUPABASE_URL = 'https://kofxgdzasuxkdarzejoa.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_ylrmogkiWHhN8xDh1mxVaw_ksMOwQri';
 const LINE_PROVIDER = 'custom:line';
+const ICS_BASE = SUPABASE_URL + '/functions/v1/cal-ics';
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (s) => document.querySelector(s);
@@ -369,6 +382,7 @@ async function render(){
       <div class="profile"><div class="nm">${esc(n)}<small>${esc(ROLE_TH[state.me.role]||'')}</small><button onclick="logout()">ออกจากระบบ</button></div><div class="av">${esc(initial(n))}</div></div>
       <div id="nowbox"></div>
       ${verseHTML()}
+      <div class="w"><div style="font-weight:600">ซิงก์ลงมือถือ</div><p class="small muted" style="margin:4px 0 10px">ให้งานทั้งหมดขึ้นในแอปปฏิทินของมือถือ และอัปเดตเอง</p><button class="btn sm dark" onclick="openSync()">ตั้งค่าซิงก์</button></div>
       ${promoHTML()}
     </aside>
   </div>`;
@@ -456,7 +470,7 @@ async function viewToday(){
       <div class="card ${cls}">${e===current?'<span class="badge">ตอนนี้</span>':''}
         <span class="emo">${emoji(e)}</span>
         <div class="tx"><div class="tt">${esc(e.title)}</div>${sub.length?`<ul>${sub.map(s=>`<li>${s}</li>`).join('')}</ul>`:''}
-          ${isRole('admin') ? `<button class="edit" onclick="openEdit(${e.id})">แก้ไข</button>` : ''}</div>
+          <div class="acts"><button class="addcal" onclick="openAddCal(${e.id})">+ เพิ่มลงปฏิทินเครื่อง</button>${isRole('admin') ? `<button class="edit" onclick="openEdit(${e.id})">แก้ไข</button>` : ''}</div></div>
         <div class="tm">${hol ? 'วันหยุด' : hasTime ? esc(hhmm(e.start_time)) + (e.end_time?'<br>'+esc(hhmm(e.end_time)):'') : 'ทั้งวัน'}</div>
       </div></div>`;
   }).join('');
@@ -513,7 +527,7 @@ function viewMonth(list){
     ${sel ? `<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-weight:600">${esc(thDate(sel,{weekday:'long',day:'numeric',month:'long'}))}</b><button class="btn sm ghost" onclick="pickDayToday('${sel}')">ดูแบบตาราง</button></div>
       ${dayItems.length ? dayItems.map(e => `<div class="lrow"><span class="emo">${emoji(e)}</span><div class="tx"><div class="tt">${esc(e.title)}</div>
         <div class="meta">${[isMulti(e)?spanText(e,sel):'', e.start_time && (!isMulti(e)||e.event_date===sel) ? esc(timeText(e)) : 'ทั้งวัน', e.person?esc(e.person):'', e.place?'ที่ '+esc(e.place):''].filter(Boolean).join(' · ')}</div>
-        ${isRole('admin')?`<button class="edit" onclick="openEdit(${e.id})">แก้ไข</button>`:''}</div></div>`).join('') : '<div class="empty">ไม่มีงานในวันนี้</div>'}</div>` : ''}`;
+        <div class="acts"><button class="addcal" onclick="openAddCal(${e.id})">+ เพิ่มลงปฏิทินเครื่อง</button>${isRole('admin')?`<button class="edit" onclick="openEdit(${e.id})">แก้ไข</button>`:''}</div></div></div>`).join('') : '<div class="empty">ไม่มีงานในวันนี้</div>'}</div>` : ''}`;
   $('#nowbox').innerHTML = '';
 }
 function selMonthDay(d){ state.day = d; render(); }
@@ -679,6 +693,60 @@ async function delVerse(id){
   const { error } = await sb.from('cal_verses').delete().eq('id', id);
   if (error) { toast('ลบไม่สำเร็จ'); return; }
   state.verses = null; toast('ลบแล้ว'); render();
+}
+
+// ====== เพิ่มลงปฏิทินเครื่อง ======
+const icsFeed = () => ICS_BASE + '?t=' + state.me.ics_token;
+function gcalLink(e){
+  const d = s => s.replaceAll('-',''), t = s => s.slice(0,5).replace(':','') + '00';
+  let dates;
+  if (e.start_time) {
+    const endDay = e.end_date || e.event_date;
+    let endT = e.end_time ? t(e.end_time) : String(Math.min(23, Number(e.start_time.slice(0,2)) + 1)).padStart(2,'0') + e.start_time.slice(3,5) + '00';
+    dates = `${d(e.event_date)}T${t(e.start_time)}/${d(endDay)}T${endT}`;
+  } else dates = `${d(e.event_date)}/${d(addDays(e.end_date || e.event_date, 1))}`;
+  const details = [e.person ? 'ผู้รับผิดชอบ: ' + e.person : '', e.note || ''].filter(Boolean).join('\n');
+  const q = new URLSearchParams({ action:'TEMPLATE', text:e.title, dates, ctz:'Asia/Bangkok', details, location:e.place || '' });
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
+}
+const inLine = () => /Line\//i.test(navigator.userAgent);
+const lineHint = () => inLine() ? '<div class="hint">ตอนนี้เปิดอยู่ในแอป LINE ซึ่งอาจเพิ่มลงปฏิทินไม่ได้ ให้กดปุ่ม ⋯ มุมขวาบน แล้วเลือก "เปิดในเบราว์เซอร์" (Safari หรือ Chrome) ก่อน</div>' : '';
+async function openAddCal(id){
+  const { data:e } = await sb.from('cal_events').select('*').eq('id', id).single();
+  if (!e) return;
+  $('#sheet').innerHTML = `<h2>เพิ่มลงปฏิทินเครื่อง</h2>
+    <p class="muted small" style="margin:6px 0 0">${esc(e.title)} · ${esc(thShort(e.event_date))}${isMulti(e)?' ถึง '+esc(thShort(e.end_date)):''} · ${esc(timeText(e))}</p>
+    <a class="opt" href="${icsFeed()}&id=${e.id}"><span class="emo">📱</span><div><b>ปฏิทินในเครื่อง</b><span>iPhone, iPad, Mac หรือ Android จะเปิดหน้าเพิ่มงานให้กดยืนยัน</span></div></a>
+    <a class="opt" href="${esc(gcalLink(e))}" target="_blank" rel="noopener"><span class="emo">📅</span><div><b>Google Calendar</b><span>เหมาะกับ Android หรือคนที่ใช้ Gmail</span></div></a>
+    ${lineHint()}
+    <div class="hint">งานที่เพิ่มแบบนี้จะไม่เปลี่ยนตามถ้ามีการแก้ไขภายหลัง ถ้าอยากให้อัปเดตเอง ใช้ "ซิงก์ลงมือถือ" แทน</div>
+    <div class="actions"><button class="btn ghost" onclick="closeModal()">ปิด</button><button class="btn dark" onclick="openSync()">ซิงก์ทั้งปฏิทิน</button></div>`;
+  $('#modal').classList.add('open');
+}
+function openSync(){
+  const feed = icsFeed(), webcal = feed.replace(/^https:/, 'webcal:');
+  $('#sheet').innerHTML = `<h2>ซิงก์ลงมือถือ</h2>
+    <p class="muted small" style="margin:6px 0 0">ทำครั้งเดียว แล้วงานที่ผ่านประชุมทั้งหมดจะขึ้นในแอปปฏิทินของมือถือ และอัปเดตเองเมื่อมีงานใหม่หรือมีการแก้ไข</p>
+    <a class="opt" href="${webcal}"><span class="emo">🍎</span><div><b>iPhone / iPad / Mac</b><span>กดแล้วเลือก "สมัครรับ" (Subscribe)</span></div></a>
+    <div class="opt" style="display:block;cursor:default"><div style="display:flex;gap:14px;align-items:center"><span class="emo">🤖</span><div><b>Android / Google Calendar</b><span>ต้องทำบนคอมพิวเตอร์ครั้งแรกครั้งเดียว</span></div></div>
+      <ol class="steps"><li>กดคัดลอกลิงก์ด้านล่าง</li><li>เปิด calendar.google.com บนคอม</li><li>ด้านซ้าย ตรง "ปฏิทินอื่นๆ" กด + แล้วเลือก "จาก URL"</li><li>วางลิงก์ แล้วกด "เพิ่มปฏิทิน" ปฏิทินจะขึ้นในมือถือ Android เอง</li></ol>
+      <div class="copyrow"><input id="feedurl" readonly value="${feed}"><button class="btn sm" onclick="copyFeed()">คัดลอก</button></div></div>
+    ${lineHint()}
+    <div class="hint">ลิงก์นี้เป็นของคุณคนเดียว อย่าส่งต่อให้คนอื่น ถ้าเผลอส่งไป กด "เปลี่ยนลิงก์ใหม่" แล้วลิงก์เดิมจะใช้ไม่ได้ทันที · Google อาจใช้เวลาหลายชั่วโมงกว่างานใหม่จะขึ้น ส่วน iPhone ตั้งความถี่ได้ที่ การตั้งค่า > ปฏิทิน > บัญชี > ดึงข้อมูลใหม่</div>
+    <div class="actions"><button class="btn ghost" onclick="closeModal()">ปิด</button><button class="btn redo sm" onclick="resetFeed()">เปลี่ยนลิงก์ใหม่</button></div>`;
+  $('#modal').classList.add('open');
+}
+async function copyFeed(){
+  const el = $('#feedurl');
+  try { await navigator.clipboard.writeText(el.value); } catch { el.select(); document.execCommand('copy'); }
+  toast('คัดลอกลิงก์แล้ว');
+}
+async function resetFeed(){
+  if (!confirmDel.feed) { confirmDel.feed = true; toast('กดอีกครั้งเพื่อยืนยัน ลิงก์เดิมจะใช้ไม่ได้'); setTimeout(()=>confirmDel.feed=false, 4000); return; }
+  confirmDel.feed = false;
+  const { data, error } = await sb.rpc('cal_reset_ics_token');
+  if (error || !data) { toast('เปลี่ยนลิงก์ไม่สำเร็จ'); return; }
+  state.me.ics_token = data; toast('เปลี่ยนลิงก์แล้ว ต้องซิงก์ใหม่ในมือถือ'); openSync();
 }
 
 // ====== เริ่ม ======
