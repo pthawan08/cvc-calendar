@@ -725,11 +725,13 @@ async function openAddCal(id){
 }
 function openSync(){
   const feed = icsFeed(), webcal = feed.replace(/^https:/, 'webcal:');
+  const gcalSub = 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(webcal);
   $('#sheet').innerHTML = `<h2>ซิงก์ลงมือถือ</h2>
     <p class="muted small" style="margin:6px 0 0">ทำครั้งเดียว แล้วงานที่ผ่านประชุมทั้งหมดจะขึ้นในแอปปฏิทินของมือถือ และอัปเดตเองเมื่อมีงานใหม่หรือมีการแก้ไข</p>
     <a class="opt" href="${webcal}"><span class="emo">🍎</span><div><b>iPhone / iPad / Mac</b><span>กดแล้วเลือก "สมัครรับ" (Subscribe)</span></div></a>
-    <div class="opt" style="display:block;cursor:default"><div style="display:flex;gap:14px;align-items:center"><span class="emo">🤖</span><div><b>Android / Google Calendar</b><span>ต้องทำบนคอมพิวเตอร์ครั้งแรกครั้งเดียว</span></div></div>
-      <ol class="steps"><li>กดคัดลอกลิงก์ด้านล่าง</li><li>เปิด calendar.google.com บนคอม</li><li>ด้านซ้าย ตรง "ปฏิทินอื่นๆ" กด + แล้วเลือก "จาก URL"</li><li>วางลิงก์ แล้วกด "เพิ่มปฏิทิน" ปฏิทินจะขึ้นในมือถือ Android เอง</li></ol>
+    <a class="opt" href="${gcalSub}" target="_blank" rel="noopener"><span class="emo">📅</span><div><b>Google Calendar (Android / Gmail)</b><span>กดแล้วเลือก "เพิ่ม" ปฏิทินจะขึ้นในแอป Google Calendar ทุกเครื่องที่ใช้บัญชีนั้น</span></div></a>
+    <div class="hint"><b>Android:</b> ถ้าเพิ่มแล้วยังไม่เห็นในแอป ให้เปิดแอป Google Calendar > เมนู ☰ > การตั้งค่า > แตะ "ปฏิทินกลาง CVC" > เปิด "ซิงค์"
+      <div style="margin-top:8px">ถ้าปุ่มด้านบนใช้ไม่ได้ คัดลอกลิงก์นี้ แล้วไปที่ calendar.google.com บนคอม > ปฏิทินอื่นๆ > + > จาก URL > วางลิงก์</div>
       <div class="copyrow"><input id="feedurl" readonly value="${feed}"><button class="btn sm" onclick="copyFeed()">คัดลอก</button></div></div>
     ${lineHint()}
     <div class="hint">ลิงก์นี้เป็นของคุณคนเดียว อย่าส่งต่อให้คนอื่น ถ้าเผลอส่งไป กด "เปลี่ยนลิงก์ใหม่" แล้วลิงก์เดิมจะใช้ไม่ได้ทันที · Google อาจใช้เวลาหลายชั่วโมงกว่างานใหม่จะขึ้น ส่วน iPhone ตั้งความถี่ได้ที่ การตั้งค่า > ปฏิทิน > บัญชี > ดึงข้อมูลใหม่</div>
